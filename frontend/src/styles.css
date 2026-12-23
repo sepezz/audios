@@ -204,20 +204,10 @@ h2 {
 .brand {
   display: flex;
   align-items: center;
-  gap: 10px;
   padding: var(--space-1) 10px var(--space-6);
-  font-family: var(--font-display);
-  font-size: 19px;
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  color: var(--text);
-  text-decoration: none;
 }
-.brand:hover {
-  text-decoration: none;
-}
-.brand-mark {
-  width: 26px;
+.brand-wordmark {
+  width: auto;
   height: 26px;
   flex-shrink: 0;
   display: block;
@@ -294,9 +284,6 @@ h2 {
     justify-content: space-between;
     padding: 10px var(--space-4);
   }
-  .brand-name {
-    display: none;
-  }
   .nav {
     flex-direction: row;
   }
@@ -328,17 +315,11 @@ h2 {
 }
 .auth-brand {
   display: flex;
-  align-items: center;
   justify-content: center;
-  gap: 10px;
   padding: 0 0 var(--space-2);
-  font-family: var(--font-display);
-  font-size: 19px;
-  font-weight: 600;
-  letter-spacing: -0.02em;
 }
-.auth-brand .brand-name {
-  display: inline;
+.auth-brand .brand-wordmark {
+  height: 34px;
 }
 
 /* ---------- Status strip ---------- */

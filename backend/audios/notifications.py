@@ -24,7 +24,7 @@ from .config import get_config
 log = logging.getLogger(__name__)
 
 # Must use jsDelivr for hotlinking from the repo
-_ICON_URL = "https://cdn.jsdelivr.net/gh/sepezz/audios@master/frontend/public/icon-512.png?v=samples"
+_ICON_URL = "https://cdn.jsdelivr.net/gh/sepezz/audios@master/frontend/public/icon-512.png?v=hidden-play"
 _ASSET = apprise.AppriseAsset(
     app_id="Audiós",
     app_desc="Self-hosted podcast ad-removal server",

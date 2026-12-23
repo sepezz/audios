@@ -1,1 +1,0 @@
-- Audiós has a new icon with a play button cut into a mint waveform. Look for it in browser tabs, on your home screen and in notifications.

@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { Link, Outlet, Route, Routes, useLocation } from "react-router-dom";
-import { AppBar, Badge, Box, Drawer, IconButton, List, ListItemButton, ListItemIcon, ListItemText, Toolbar, Typography, useMediaQuery, useTheme } from "@mui/material";
+import { AppBar, Badge, Box, Drawer, IconButton, List, ListItemButton, ListItemIcon, ListItemText, Toolbar, useMediaQuery, useTheme } from "@mui/material";
 import { GearSixIcon, ListIcon, MicrophoneIcon, PulseIcon, SignOutIcon } from "@phosphor-icons/react";
-import audiosIcon from "./assets/audios-icon.svg";
+import audiosWordmark from "./assets/audios-wordmark.svg";
 import { ToastProvider } from "./components/Toasts";
 import { AuthGate, useAuth } from "./components/AuthGate";
 import { SystemStatusProvider, useSystemStatus } from "./components/SystemStatusContext";
@@ -28,7 +28,7 @@ function Layout() {
   ];
   const drawer = <Box className="mui-navigation" sx={{ p: 2, minHeight: "100%", display: "flex", flexDirection: "column" }}>
     <Link to="/" className="brand" onClick={() => setMenuOpen(false)}>
-      <img src={audiosIcon} alt="" className="brand-mark" /><span>Audiós</span>
+      <img src={audiosWordmark} alt="Audiós" className="brand-wordmark" />
     </Link>
     <List component="nav" aria-label="Main navigation">
       {navigation.map(({ to, label, Icon, selected }) => <ListItemButton key={to} component={Link} to={to}
@@ -45,7 +45,7 @@ function Layout() {
   return <Box className="app-shell" sx={{ flexDirection: compact ? "column" : "row" }}>
     {compact && <AppBar position="sticky" color="inherit" elevation={0} sx={{ borderBottom: 1, borderColor: "divider" }}>
       <Toolbar><IconButton edge="start" aria-label="Open navigation" onClick={() => setMenuOpen(true)} sx={{ mr: 2 }}><ListIcon /></IconButton>
-        <img src={audiosIcon} alt="" width={26} height={26} /><Typography variant="h6" sx={{ ml: 1.5 }}>Audiós</Typography>
+        <img src={audiosWordmark} alt="Audiós" className="brand-wordmark" />
       </Toolbar>
     </AppBar>}
     <Drawer variant={compact ? "temporary" : "permanent"} open={!compact || menuOpen} onClose={() => setMenuOpen(false)}

@@ -1,0 +1,1 @@
+- The new Audiós logo hides a play button in the waveform inside the ó. Look for it in the app, browser tabs, home screen shortcuts and notifications.

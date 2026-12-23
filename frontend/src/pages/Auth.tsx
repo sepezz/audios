@@ -2,7 +2,7 @@ import { ActionButton, Input } from "../components/ui";
 import { Alert, Paper } from "@mui/material";
 import { useState, type FormEvent } from "react";
 import { api, type AuthStatus } from "../api/client";
-import audiosIcon from "../assets/audios-icon.svg";
+import audiosWordmark from "../assets/audios-wordmark.svg";
 
 /** Full-screen setup (first run) or login card, shown by AuthGate instead of the app. */
 export function AuthScreen({
@@ -63,8 +63,7 @@ export function AuthScreen({
     <div className="auth-screen">
       <Paper className="auth-card" variant="outlined">
         <div className="auth-brand">
-          <img src={audiosIcon} alt="" className="brand-mark" width={26} height={26} />
-          <span className="brand-name">Audiós</span>
+          <img src={audiosWordmark} alt="Audiós" className="brand-wordmark" />
         </div>
         <div className="panel-body form-stack">
           {needsFactor ? (
