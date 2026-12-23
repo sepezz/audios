@@ -213,11 +213,16 @@ class TestShortAdGaps:
         assert [(s.start, s.end) for s in result] == [(0, 20)]
 
     def test_keeps_long_gaps_and_episode_edges(self):
-        ads = [seg(0.344, 10), seg(14.632, 20)]
+        ads = [seg(0.344, 10), seg(20.632, 25)]
         result = bridge_short_ad_gaps(ads, protected_ranges=[])
-        assert keep_ranges(result, 30) == [(0.0, 0.344), (10, 14.632), (20, 30)]
+        assert keep_ranges(result, 30) == [(0.0, 0.344), (10, 20.632), (25, 30)]
+
+    def test_cuts_jingles_but_keeps_a_gap_with_protected_audio(self):
+        ads = [seg(0, 10), seg(12.22, 20), seg(28.52, 40), seg(49, 60)]
+        result = bridge_short_ad_gaps(ads, protected_ranges=[(44, 45)])
+        assert keep_ranges(result, 60) == [(40, 49)]
 
     def test_gap_threshold_and_overlaps(self):
-        result = bridge_short_ad_gaps([seg(0, 10), seg(12, 20), seg(19, 21), seg(23.001, 30)], protected_ranges=[])
-        assert [(s.start, s.end) for s in result] == [(0, 21), (23.001, 30)]
+        result = bridge_short_ad_gaps([seg(0, 10), seg(20, 30), seg(29, 31), seg(41.001, 50)], protected_ranges=[])
+        assert [(s.start, s.end) for s in result] == [(0, 31), (41.001, 50)]
         assert bridge_short_ad_gaps([], protected_ranges=[]) == []

@@ -7,7 +7,12 @@ from sqlalchemy import select
 
 from ...audio import ffmpeg
 from ...db import session_factory
-from ...detection.segments import AdSegment, bridge_short_ad_gaps, keep_ranges
+from ...detection.segments import (
+    MAX_AD_GAP_S,
+    AdSegment,
+    bridge_short_ad_gaps,
+    keep_ranges,
+)
 from ...models import Segment
 from ..context import EpisodeContext
 from .download import find_existing
@@ -54,7 +59,7 @@ async def run(ctx: EpisodeContext) -> None:
             bridged = sum(end - start for start, end in before_ranges) - sum(end - start for start, end in ranges)
             ctx.metrics["ad_gap_seconds_bridged"] = round(bridged, 3)
             if bridged > 0:
-                ctx.log.append(f"bridged {bridged:.3f}s of short gaps between ads (maximum gap 2s)")
+                ctx.log.append(f"bridged {bridged:.3f}s of short gaps between ads (maximum gap {MAX_AD_GAP_S:g}s)")
         else:
             ctx.log.append("gap bridging skipped: transcript unavailable")
             ranges = keep_ranges(segments, duration)

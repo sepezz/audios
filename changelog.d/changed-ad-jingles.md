@@ -1,0 +1,1 @@
+- Hushcast now removes gaps of up to 10 seconds between ads to catch longer jingles. It keeps gaps that contain transcribed speech or audio you marked as “Not an ad”.
