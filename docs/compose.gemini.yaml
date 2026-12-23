@@ -1,10 +1,10 @@
 # Copy to docker-compose.override.yml beside docker-compose.yml for the README setup.
 services:
   audios:
-    # Start with access from this Mac only.
+    # Start with access from the Docker host only.
     ports: !override
       - "127.0.0.1:4874:4874"
-      # For home Wi-Fi, replace the example IP with this Mac's LAN IP and uncomment.
+      # For a trusted home network, uncomment and use the Docker host's LAN IP.
       # - "192.168.1.50:4874:4874"
     # Match the owner of the private key file on the host.
     environment:
@@ -12,6 +12,24 @@ services:
       PGID: ${PGID:-1000}
     secrets:
       - gemini_api_key
+
+  # Optional local CPU transcription. Enable with COMPOSE_PROFILES=whisper in .env.
+  # Only the Compose network needs access to http://whisper:8000/v1.
+  whisper:
+    profiles: [whisper]
+    image: ghcr.io/speaches-ai/speaches:latest-cpu@sha256:21e3df06d842fb7802ab470dd77c25f0e8c0d22950e8d8c6ae886e851af53ef8
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8000/health"]
+      interval: 10s
+      timeout: 5s
+      start_period: 30s
+      retries: 6
+    volumes:
+      - whisper-models:/home/ubuntu/.cache/huggingface/hub
+
+volumes:
+  whisper-models:
 
 secrets:
   gemini_api_key:

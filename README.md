@@ -12,38 +12,29 @@ Audiós is a self-hosted podcast ad remover. Add a show once, then subscribe to 
 
 ## Getting started
 
-**On your Mac**, WhisperMLX transcribes episodes. Audiós uses FFmpeg to cut the audio, saves the results and serves your private feeds. You can listen over home Wi-Fi without a public domain.
+**Audiós runs in Docker on Linux, Windows and macOS.** This guide uses two containers on one computer. Audiós downloads episodes, cuts the audio with FFmpeg and serves private feeds. [Speaches](https://speaches.ai/installation/) runs Whisper locally on the CPU. No dedicated GPU is required.
 
-**Gemini handles ad detection separately.** It receives the full timestamped transcript, show and episode titles, and any detection hints. Audio stays local during processing. You also need internet access to download models, search the podcast directory and fetch episodes.
+**Gemini handles ad detection separately.** It receives the full timestamped transcript, show and episode titles, and any detection hints. The audio stays on your computer during processing. You also need internet access to download models, search for shows and fetch episodes.
 
-[Local setup](#1-start-whisper-on-your-mac) · [Gemini](#3-set-up-gemini-for-ad-detection) · [First episode](#4-process-your-first-episode) · [Listen on your phone](#5-listen-on-your-phone) · [Troubleshooting](#troubleshooting)
+[Docker setup](#1-start-audiós-in-docker) · [Local transcription](#2-connect-local-whisper) · [Gemini](#3-set-up-gemini-for-ad-detection) · [First episode](#4-process-your-first-episode) · [Phone subscriptions](#5-listen-on-your-phone) · [Troubleshooting](#troubleshooting)
 
 ### What you need
 
-- An **Apple Silicon Mac** with space for models and episodes. Keep the Mac awake while processing or streaming.
-- [Docker Desktop](https://docs.docker.com/desktop/setup/install/mac-install/) running with a current version of Docker Compose.
-- Git, [uv](https://docs.astral.sh/uv/) and FFmpeg. If you use [Homebrew](https://brew.sh/), run `brew install git uv ffmpeg`.
-- A [Gemini API key](https://aistudio.google.com/apikey) for ad detection. Check your project's [usage limits](https://ai.google.dev/gemini-api/docs/rate-limits) and [pricing](https://ai.google.dev/gemini-api/docs/pricing).
+- An AMD64 (x86-64) or ARM64 computer with space for models and episodes. Keep it awake for processing and streaming.
+- Git and a current [Docker installation with Compose](https://docs.docker.com/compose/install/). The containers include FFmpeg and Python.
+- A [Gemini API key](https://aistudio.google.com/apikey) for this example. Check your project's [usage limits](https://ai.google.dev/gemini-api/docs/rate-limits) and [pricing](https://ai.google.dev/gemini-api/docs/pricing). You can also use [local ad detection](docs/advanced-setup.md#local-ad-detection).
 
-These steps are for a fresh install. Existing Hushcast users should [read the upgrade notes](docs/advanced-setup.md#upgrading-from-hushcast) first.
+| System | Where to run the commands |
+|---|---|
+| Linux | Use a terminal with Docker Engine and the Compose plugin. |
+| Windows | Use Docker Desktop in Linux container mode with the [WSL 2 backend and integration](https://docs.docker.com/desktop/features/wsl/). Run the commands in your WSL terminal from your Linux home directory (`cd ~`). |
+| macOS | Start Docker Desktop and use Terminal. [WhisperMLX on Apple Silicon](docs/advanced-setup.md#whispermlx-on-apple-silicon) is an optional alternative to CPU transcription. |
 
-### 1. Start Whisper on your Mac
+### 1. Start Audiós in Docker
 
-In Terminal, install the [WhisperMLX service with resumable jobs](https://github.com/sepezz/whispermlx-asr-service/tree/1b7b1366b30b8bbe91b673fe7a8c1c651489e9d9). It runs directly on macOS so Whisper can use the Mac's GPU.
+These instructions are for a **fresh install**. If you're upgrading from Hushcast, [read the upgrade notes](docs/advanced-setup.md#upgrading-from-hushcast) first.
 
-```bash
-git clone https://github.com/sepezz/whispermlx-asr-service.git
-cd whispermlx-asr-service
-git switch --detach 1b7b1366b30b8bbe91b673fe7a8c1c651489e9d9
-uv sync --python 3.13 --frozen
-DEVICE=cpu PRELOAD_MODEL=large-v3-turbo uv run --frozen uvicorn app.main:app --host 127.0.0.1 --port 9001
-```
-
-`DEVICE=cpu` moves supporting tasks off the GPU. Whisper itself still runs on Apple Silicon. Wait for the model to download and check that [Whisper health](http://127.0.0.1:9001/health) says `healthy`. **Leave this window open.**
-
-### 2. Start Audiós and connect local Whisper
-
-In a **second Terminal window**, run these commands as your regular user. The [Compose override](docs/compose.gemini.yaml) keeps the app private to your Mac during setup.
+Run these commands as your regular user. The [Compose override](docs/compose.gemini.yaml) limits dashboard access to this computer during setup. The last line enables the Whisper container. Skip that line for [an existing transcription server](docs/advanced-setup.md#use-an-existing-transcription-server) or [WhisperMLX](docs/advanced-setup.md#whispermlx-on-apple-silicon).
 
 ```bash
 git clone https://github.com/sepezz/audios.git
@@ -53,28 +44,40 @@ printf 'PUID=%s\nPGID=%s\n' "$(id -u)" "$(id -g)" > .env
 mkdir -m 700 secrets
 touch secrets/gemini_api_key
 chmod 600 secrets/gemini_api_key
-open -e secrets/gemini_api_key
+echo 'COMPOSE_PROFILES=whisper' >> .env
 ```
 
-TextEdit opens an empty file for Gemini. Paste just the API key on one line and save. Keep the filename `gemini_api_key` with no extension. Docker mounts this file read-only for step 3. In the same Terminal window, start Audiós.
+Open `secrets/gemini_api_key` in a plain-text editor. Paste just the Gemini key on one line and save without a file extension. Docker mounts the file read-only in Audiós. If you're using local ad detection, leave the file empty.
+
+Start the containers. Run this and all remaining Docker commands from the `audios` directory.
 
 ```bash
 docker compose up -d --build --wait
 ```
 
-Open [Audiós on your Mac](http://localhost:4874). Enter a username, choose and confirm a password, then click **Create login**.
+Open [http://localhost:4874](http://localhost:4874) on the computer running Docker. Enter a username, choose and confirm a password, then click **Create login**. For a server without a browser, use an [SSH tunnel](docs/advanced-setup.md#manage-a-server-over-ssh).
 
-In **Settings → Transcription**, enter the following values.
+### 2. Connect local Whisper
 
-| Field | Value |
+If you skipped the Whisper container, follow the [alternative transcription instructions](docs/advanced-setup.md#use-an-existing-transcription-server) and continue with step 3.
+
+For the Docker example, [download the model](https://speaches.ai/usage/model-discovery/) once. This command asks the Whisper container to save it in a Docker volume.
+
+```bash
+docker compose exec -T audios curl -fsS -X POST http://whisper:8000/v1/models/Systran/faster-whisper-base
+```
+
+When the download finishes, open **Settings → Transcription** and enter these values.
+
+| Field | Docker example |
 |---|---|
-| Base URL | `http://host.docker.internal:9001/v1` |
-| Model | `large-v3-turbo` |
+| Base URL | `http://whisper:8000/v1` |
+| Model | `Systran/faster-whisper-base` |
 | API key | Leave blank |
 | Word timestamps | On |
 | Diarize speakers | Off |
 
-Choose **Test connection**, then **Save settings**. Use [`host.docker.internal`](https://docs.docker.com/desktop/features/networking/networking-how-tos/) here because `localhost` inside Docker points back to the container.
+Choose **Test connection**, then **Save settings**. The name `whisper` works [inside the Docker network](https://docs.docker.com/compose/how-tos/networking/). In a container, `localhost` points back to that same container.
 
 ### 3. Set up Gemini for ad detection
 
@@ -83,10 +86,10 @@ In **Settings → Ad detection**, change **Mode** from **Legacy local detection 
 | Field | Value |
 |---|---|
 | Base URL | `https://generativelanguage.googleapis.com/v1beta/openai` |
-| Model | `gemini-3.8-flash` or a [compatible model](https://ai.google.dev/gemini-api/docs/models) available to your project |
+| Model | `gemini-3.8-flash` (the app default) or a [compatible model](https://ai.google.dev/gemini-api/docs/models) your project can use |
 | API key file path | `/run/secrets/gemini_api_key` |
 
-Keep the HTTPS endpoint and the key file path. Set quota safeguards at or below your project's limits and click **Save settings**. Gemini checks the whole transcript in one request. Legacy verification is skipped.
+Set **Gemini local quota safeguards** at or below your project's limits and click **Save settings**. This mode checks the full transcript in a single pass and skips legacy verification.
 
 **Test connection** under **Ad detection (LLM)** tests only the legacy provider. Skip that section and use an episode to check Gemini.
 
@@ -100,10 +103,10 @@ Only processed episodes appear in the private feed. New episodes are queued auto
 
 ### 5. Listen on your phone
 
-On a phone, `localhost` means the phone itself. Use your Mac’s local IP address instead. These steps assume a trusted home network and a podcast app that fetches RSS feeds directly.
+For a trusted home network, use a podcast app that fetches private RSS feeds directly. Apps that rely on cloud servers to fetch feeds cannot reach your home network address.
 
-1. Find the Mac's local IP address in **System Settings → Network → Wi-Fi → Details → TCP/IP**. The example below uses `192.168.1.50`. Use your Mac's address in both files.
-2. From the `audios` directory, run `open -e docker-compose.override.yml .env`. In `docker-compose.override.yml`, remove the `# ` before the second port mapping and replace the example IP. Keep the indentation as shown in the file.
+1. Find the computer running Docker in your router's connected devices. Use its **local IPv4 address** everywhere you see `192.168.1.50` below. On Windows, use the Windows computer's network address. Reserving the address in your router helps keep subscription links working.
+2. In `docker-compose.override.yml`, uncomment the second port mapping and replace the example IP. Keep the existing indentation.
 
    ```yaml
    ports: !override
@@ -111,29 +114,29 @@ On a phone, `localhost` means the phone itself. Use your Mac’s local IP addres
      - "192.168.1.50:4874:4874"
    ```
 
-3. Add the following line to `.env`, keeping the existing `PUID` and `PGID` lines.
+3. Add this line to `.env`, keeping all existing lines.
 
    ```dotenv
    AUDIOS_PUBLIC_URL=http://192.168.1.50:4874
    ```
 
-4. Save both files and run `docker compose up -d --wait` in the `audios` directory. On the phone, join the same Wi-Fi and open `http://192.168.1.50:4874/healthz` with your Mac's IP. Look for `"ok":true`.
-5. Refresh [Audiós on the Mac](http://localhost:4874). Click **Copy subscribe URL** on the show or **Copy feed URL** in the library. Add the link by URL in your podcast app. Look for the show with `[Audiós]` before its name.
+4. Save both files and run `docker compose up -d --wait`. Join the same home network on your phone and open `http://192.168.1.50:4874/healthz` with your computer's IP. Look for `"ok":true`.
+5. Refresh [the dashboard](http://localhost:4874) on your computer. Click **Copy subscribe URL** on the show or **Copy feed URL** in the library. Add that link by URL in your podcast app. Look for the show with `[Audiós]` before its name.
 
-**Keep the link private.** It contains a secret token and travels over unencrypted HTTP. Keep ports 4874 and 9001 off the public internet. Apps that fetch feeds through their own servers cannot reach a home network address.
-
-**After a restart**, start Docker Desktop and run the last command in step 1 from the `whispermlx-asr-service` directory. Audiós restarts with Docker unless you stopped it manually.
+**Keep the link private.** It contains a secret token and travels over unencrypted HTTP. Keep the dashboard and transcription service off the public internet. Continue managing Audiós at `http://localhost:4874` on your computer.
 
 ## Troubleshooting
 
 | Symptom | What to check |
 |---|---|
-| Compose rejects `!override` | Update Docker Desktop. Run commands from the `audios` directory with both Compose files present. |
-| Whisper connection fails | Check [Whisper health](http://127.0.0.1:9001/health). Restart the last command in step 1 from `whispermlx-asr-service` if needed. Check the `/v1` suffix in Transcription. |
-| Gemini key error | The file must be readable and non-empty. Check it with the command below. After replacing it, run `docker compose up -d --force-recreate --wait`. |
+| Compose rejects `!override` | Update [Docker Compose](https://docs.docker.com/reference/compose-file/merge/#replace-value). Run commands from `audios` with both Compose files present. |
+| Whisper connection fails | Run `docker compose ps`. For Docker transcription, check that `whisper` is healthy and the URL matches step 2. If missing, check `COMPOSE_PROFILES=whisper` in `.env` and run `docker compose up -d --wait`. |
+| Model missing | Repeat the model download in step 2 and check that the model ID matches. |
+| Transcription times out | For long episodes on a slower CPU, increase **Settings → Transcription → Timeout (s)** and save. |
+| Gemini key error | Check the file with the command below. After replacing it, run `docker compose up -d --force-recreate --wait audios`. |
 | Waiting for Gemini quota | Audiós resumes automatically when quota becomes available. See **Settings → Ad detection** for usage and reset times. |
 | Feed is empty | Process one existing episode and wait for **processed**. Check title exclusions. |
-| Phone cannot play an episode | Try the health URL from step 5. Check Wi-Fi, the Mac's IP address and the feed URL. Reserving the Mac's IP in your router prevents address changes. |
+| Phone cannot play an episode | Try the health URL from step 5. Check the host firewall, Wi-Fi and IP address. Copy the feed link again if it still contains `localhost`. |
 
 Check the Gemini file without displaying its contents. A successful check prints `Key file readable`.
 
@@ -141,7 +144,7 @@ Check the Gemini file without displaying its contents. A successful check prints
 docker compose exec --user audios audios sh -c 'test -r /run/secrets/gemini_api_key && test -s /run/secrets/gemini_api_key && echo "Key file readable"'
 ```
 
-For startup problems, run `docker compose ps` and `docker compose logs --tail=50 audios`. Remove private URLs and credentials before sharing logs.
+After a reboot, the example containers restart when Docker starts unless you stopped them manually. Run `docker compose logs --tail=50` to inspect startup problems. Remove private URLs and credentials before sharing logs.
 
 ## Review and correct cuts
 

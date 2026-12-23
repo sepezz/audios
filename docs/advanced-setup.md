@@ -2,14 +2,60 @@
 
 [Return to the local setup guide](../README.md#getting-started)
 
-## Local alternatives
+## Use an existing transcription server
 
-- **Other computers** can run Audiós with a local OpenAI-compatible transcription server. It must support `/audio/transcriptions` with `verbose_json` and timestamps. Use a base URL the container can reach and the model ID that server provides.
-- **Local ad detection** is available under **Legacy local detection and verification**. Configure your local chat completions server under **Ad detection (LLM)** and test it there. Candidate verification is optional in this mode. The whole episode provider fields are unused. If you copied the example override, remove the `secrets` sections at both levels before skipping the Gemini key file.
+If you already run local Whisper, follow [step 1](../README.md#1-start-audiós-in-docker) without the `echo 'COMPOSE_PROFILES=whisper'` line. That [profile](https://docs.docker.com/compose/how-tos/profiles/) starts the optional Speaches container. Skip its model download in step 2.
+
+In **Settings → Transcription**, use the server's model ID and API key if required. The server must accept OpenAI-compatible `POST /audio/transcriptions` requests with `response_format=verbose_json` and return timestamped segments or words. Turn on **Word timestamps** if supported. Resumable jobs are optional.
+
+| Where the server runs | Example base URL from Audiós |
+|---|---|
+| Another service named `whisper` on the same Compose network | `http://whisper:8000/v1` |
+| Directly on the computer running [Docker Desktop](https://docs.docker.com/desktop/features/networking/networking-how-tos/) | `http://host.docker.internal:9001/v1` |
+| Another computer on your trusted home network | `http://192.168.1.60:9001/v1` |
+
+Use your server's actual address, port and API prefix. Audiós adds `/audio/transcriptions` to the base URL. Keep the service private because Audiós sends it episode audio. Choose **Test connection**, then **Save settings**. Continue with [ad detection](../README.md#3-set-up-gemini-for-ad-detection).
+
+### WhisperMLX on Apple Silicon
+
+This option runs Whisper on the Mac's GPU and supports resumable transcription. It requires an Apple Silicon Mac, Docker Desktop, Git, [uv](https://docs.astral.sh/uv/) and FFmpeg on macOS. With [Homebrew](https://brew.sh/), run `brew install git uv ffmpeg`.
+
+In a separate Terminal window, install this version of the [WhisperMLX service with resumable jobs](https://github.com/sepezz/whispermlx-asr-service/tree/1b7b1366b30b8bbe91b673fe7a8c1c651489e9d9).
+
+```bash
+git clone https://github.com/sepezz/whispermlx-asr-service.git
+cd whispermlx-asr-service
+git switch --detach 1b7b1366b30b8bbe91b673fe7a8c1c651489e9d9
+uv sync --python 3.13 --frozen
+DEVICE=cpu PRELOAD_MODEL=large-v3-turbo uv run --frozen uvicorn app.main:app --host 127.0.0.1 --port 9001
+```
+
+`DEVICE=cpu` moves supporting tasks off the GPU. Whisper itself still uses the Mac's GPU. Wait for the model to download and check that [Whisper health](http://127.0.0.1:9001/health) says `healthy`. **Leave this window open.**
+
+Follow the [existing server instructions](#use-an-existing-transcription-server) with `http://host.docker.internal:9001/v1`, model `large-v3-turbo`, a blank API key, **Word timestamps** on and **Diarize speakers** off. After a reboot, run the last command again from `whispermlx-asr-service`.
+
+## Local ad detection
+
+To use your own local language model, leave the key file in [step 1](../README.md#1-start-audiós-in-docker) empty. The example mounts the file even when Gemini is unused. Replace step 3 with these settings.
+
+1. Keep **Settings → Ad detection → Mode** on **Legacy local detection and verification**.
+2. Under **Ad detection (LLM)**, replace the default external base URL with your local OpenAI-compatible chat server's base URL. Enter its model and any required key.
+3. Choose **Test connection**. Decide whether to enable **Verify candidate ads before cutting** and click **Save settings**. This mode ignores **Whole episode provider**.
+4. Continue with [your first episode](../README.md#4-process-your-first-episode).
+
+## Manage a server over SSH
+
+If Docker runs on a server with SSH access, run this command **on your own computer**. Substitute your SSH username and server address.
+
+```bash
+ssh -N -L 127.0.0.1:4874:127.0.0.1:4874 user@server
+```
+
+Keep the SSH connection open while using [the dashboard](http://localhost:4874). This keeps the browser origin at `http://localhost:4874`. For phones, use the [home network instructions](../README.md#5-listen-on-your-phone) with the server's network address.
 
 ## Storage and configuration
 
-The [base Compose file](../docker-compose.yml) maps `./config` to `/config` for the database and settings, and `./data` to `/data` for audio, transcripts and scratch files. Preserve both directories and your secrets across updates. Follow the [SQLite backup instructions](sqlite-maintenance.md) before moving data.
+The [base Compose file](../docker-compose.yml) maps `./config` to `/config` for the database and settings, and `./data` to `/data` for audio, transcripts and scratch files. Preserve both directories and your secrets across updates. The optional Whisper service caches downloaded models in the `whisper-models` Docker volume. Follow the [SQLite backup instructions](sqlite-maintenance.md) before moving data.
 
 | Setting | How to change it |
 |---|---|
@@ -34,7 +80,7 @@ The app accepts older `HUSHCAST_*` names. Within each configuration source, `AUD
 
 ## Development
 
-For a source checkout, install [uv](https://docs.astral.sh/uv/), Node 24 and FFmpeg. Run the backend from the repository root in one terminal.
+To run Audiós outside Docker for development, install [uv](https://docs.astral.sh/uv/), Node 24 and FFmpeg. Run the backend from the repository root in one terminal.
 
 ```bash
 uv sync
