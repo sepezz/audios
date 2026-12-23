@@ -19,3 +19,6 @@ backups/
 
 # per-machine Claude Code notes
 CLAUDE.local.md
+
+# Local copy of the README's Compose example
+/docker-compose.override.yml

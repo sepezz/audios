@@ -1,0 +1,18 @@
+# Copy to docker-compose.override.yml beside docker-compose.yml for the README setup.
+services:
+  audios:
+    # Start with access from this Mac only.
+    ports: !override
+      - "127.0.0.1:4874:4874"
+      # For home Wi-Fi, replace the example IP with this Mac's LAN IP and uncomment.
+      # - "192.168.1.50:4874:4874"
+    # Match the owner of the private key file on the host.
+    environment:
+      PUID: ${PUID:-1000}
+      PGID: ${PGID:-1000}
+    secrets:
+      - gemini_api_key
+
+secrets:
+  gemini_api_key:
+    file: ./secrets/gemini_api_key
