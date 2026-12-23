@@ -2,7 +2,7 @@ import { ActionButton, Input } from "../components/ui";
 import { Alert, Paper } from "@mui/material";
 import { useState, type FormEvent } from "react";
 import { api, type AuthStatus } from "../api/client";
-import hushcastIcon from "../assets/hushcast-icon.svg";
+import audiosIcon from "../assets/audios-icon.svg";
 
 /** Full-screen setup (first run) or login card, shown by AuthGate instead of the app. */
 export function AuthScreen({
@@ -63,8 +63,8 @@ export function AuthScreen({
     <div className="auth-screen">
       <Paper className="auth-card" variant="outlined">
         <div className="auth-brand">
-          <img src={hushcastIcon} alt="" className="brand-mark" width={26} height={26} />
-          <span className="brand-name">Hushcast</span>
+          <img src={audiosIcon} alt="" className="brand-mark" width={26} height={26} />
+          <span className="brand-name">Audiós</span>
         </div>
         <div className="panel-body form-stack">
           {needsFactor ? (
@@ -85,7 +85,7 @@ export function AuthScreen({
           ) : <>
           {mode === "setup" && (
             <p className="field-hint">
-              First run: create the login for this Hushcast instance.
+              First run: create the login for this Audiós instance.
             </p>
           )}
           <form className="form-stack" onSubmit={submit}>

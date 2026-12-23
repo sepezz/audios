@@ -1,8 +1,8 @@
 from datetime import UTC, datetime
 from xml.etree import ElementTree as ET
 
-from hushcast.models import Episode, Feed
-from hushcast.rss.rewrite import ITUNES_NS, build_feed_xml
+from audios.models import Episode, Feed
+from audios.rss.rewrite import ITUNES_NS, build_feed_xml
 
 
 def make_feed():
@@ -26,14 +26,16 @@ def make_episode(i=1, **kw):
 
 
 def render(feed, episodes):
-    xml = build_feed_xml(feed, episodes, public_url="https://hush.example.com/", token="tok123")
+    xml = build_feed_xml(feed, episodes, public_url="https://audios.example.com/", token="tok123")
     return ET.fromstring(xml)
 
 
 def test_channel_metadata():
     root = render(make_feed(), [])
     channel = root.find("channel")
-    assert channel.findtext("title") == "[hushcast] Test Show"
+    assert channel.findtext("generator") == "Audiós"
+    assert channel.findtext("image/title") == "[Audiós] Test Show"
+    assert channel.findtext("title") == "[Audiós] Test Show"
     assert channel.find(f"{{{ITUNES_NS}}}image").get("href") == "https://example.com/cover.jpg"
 
 
@@ -47,7 +49,7 @@ def test_item_guid_is_original_and_not_permalink():
 def test_enclosure_url_length_type():
     root = render(make_feed(), [make_episode(1)])
     enc = root.find("channel/item/enclosure")
-    assert enc.get("url") == "https://hush.example.com/p/tok123/audio/1.mp3"
+    assert enc.get("url") == "https://audios.example.com/p/tok123/audio/1.mp3"
     assert enc.get("length") == "1234567"
     assert enc.get("type") == "audio/mpeg"
 

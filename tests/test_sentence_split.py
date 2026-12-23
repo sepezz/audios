@@ -1,5 +1,5 @@
-from hushcast.transcription.base import Transcript, TranscriptSegment, Word
-from hushcast.transcription.sentences import split_at_sentences
+from audios.transcription.base import Transcript, TranscriptSegment, Word
+from audios.transcription.sentences import split_at_sentences
 
 
 def _t(segments):

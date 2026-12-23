@@ -30,7 +30,7 @@ export function UpdateBanner() {
   return (
     <Alert severity="info" className="update-banner">
       <span>
-        Hushcast was updated to v{serverVersion} (this page is running v{__APP_VERSION__}).
+        Audiós was updated to v{serverVersion} (this page is running v{__APP_VERSION__}).
       </span>
       <ActionButton className="btn btn-small" onClick={() => window.location.reload()}>
         Refresh

@@ -4,9 +4,9 @@ from logging.config import fileConfig
 from alembic import context
 from sqlalchemy import create_engine, pool
 
-from hushcast import models  # noqa: F401  (register mappings)
-from hushcast.config import get_config
-from hushcast.db import Base
+from audios import models  # noqa: F401  (register mappings)
+from audios.config import get_config
+from audios.db import Base
 
 config = context.config
 if config.config_file_name is not None:

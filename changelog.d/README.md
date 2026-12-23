@@ -28,7 +28,7 @@ category, fragments are rendered in filename order.
 
 Write for end users. Say what changed and why it matters, not how it was built.
 Leave out route names, module names, and other internals unless they matter to
-someone using or deploying hushcast. Err on the succinct side.
+someone using or deploying audios. Err on the succinct side.
 
 ## What needs an entry
 

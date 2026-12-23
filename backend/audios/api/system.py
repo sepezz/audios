@@ -175,7 +175,7 @@ async def info() -> dict:
         "started_at": STARTED_AT.isoformat(),
         "config_dir": str(config.config_dir.resolve()),
         "data_dir": str(config.data_dir.resolve()),
-        "database_path": str((config.config_dir / "hushcast.db").resolve()),
+        "database_path": str(config.database_path.resolve()),
         "public_url": config.public_url,
         "auth_mode": auth.mode(),
         "log_level": loglevel.current(),
@@ -202,7 +202,7 @@ async def storage() -> dict:
             }
         )
     db_bytes = sum(
-        f.stat().st_size for f in config.config_dir.glob("hushcast.db*") if f.is_file()
+        f.stat().st_size for f in config.config_dir.glob(f"{config.database_path.name}*") if f.is_file()
     )
     breakdown = [
         {"name": "Original audio", "bytes": _dir_bytes(config.original_audio_dir)},

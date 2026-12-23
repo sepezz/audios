@@ -136,7 +136,7 @@ DEFAULTS: dict[str, Any] = {
     "max_kept_days": 0,  # days since processing, 0 = unlimited
     # audio output
     "mp3_quality": 4,  # libmp3lame VBR -q:a
-    # logging: applied at runtime, no restart. HUSHCAST_LOG_LEVEL overrides.
+    # logging: applied at runtime, no restart. AUDIOS_LOG_LEVEL overrides.
     "log_level": "INFO",
     # serving
     "feed_token": "",  # generated at first boot

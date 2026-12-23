@@ -1,5 +1,5 @@
 [project]
-name = "hushcast"
+name = "audios"
 dynamic = ["version"]
 description = "Self-hosted podcast ad-removal server: transcribe, detect ads with an LLM, cut them out, serve clean RSS feeds."
 requires-python = ">=3.14"
@@ -34,15 +34,15 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
-packages = ["backend/hushcast"]
+packages = ["backend/audios"]
 
 [tool.hatch.version]
-path = "backend/hushcast/__init__.py"
+path = "backend/audios/__init__.py"
 
 [tool.ruff]
 target-version = "py314"
 src = ["backend"]
-extend-exclude = ["backend/hushcast/migrations/versions"]  # alembic-generated
+extend-exclude = ["backend/audios/migrations/versions"]  # alembic-generated
 
 [tool.ruff.lint]
 select = [

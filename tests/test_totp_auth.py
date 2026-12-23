@@ -9,10 +9,10 @@ from cryptography.fernet import Fernet
 from fastapi.testclient import TestClient
 from sqlalchemy import select
 
-from hushcast import auth
-from hushcast.config import get_config
-from hushcast.db import session_factory
-from hushcast.models import AuthAccount, AuthLoginChallenge, Episode, Feed, utcnow
+from audios import auth
+from audios.config import get_config
+from audios.db import session_factory
+from audios.models import AuthAccount, AuthLoginChallenge, Episode, Feed, utcnow
 
 
 @pytest.fixture
@@ -23,19 +23,19 @@ def client(tmp_path, monkeypatch):
     data.mkdir()
     key = tmp_path / "key"
     key.write_bytes(Fernet.generate_key())
-    monkeypatch.setenv("HUSHCAST_CONFIG_DIR", str(config))
-    monkeypatch.setenv("HUSHCAST_DATA_DIR", str(data))
-    monkeypatch.setenv("HUSHCAST_TOTP_KEY_FILE", str(key))
-    monkeypatch.setenv("HUSHCAST_ALLOWED_ORIGIN", "https://hushcast.example.com")
-    monkeypatch.setenv("HUSHCAST_SECURE_COOKIES", "true")
-    monkeypatch.delenv("HUSHCAST_AUTH", raising=False)
+    monkeypatch.setenv("AUDIOS_CONFIG_DIR", str(config))
+    monkeypatch.setenv("AUDIOS_DATA_DIR", str(data))
+    monkeypatch.setenv("AUDIOS_TOTP_KEY_FILE", str(key))
+    monkeypatch.setenv("AUDIOS_ALLOWED_ORIGIN", "https://audios.example.com")
+    monkeypatch.setenv("AUDIOS_SECURE_COOKIES", "true")
+    monkeypatch.delenv("AUDIOS_AUTH", raising=False)
     monkeypatch.setattr(auth, "FAILED_LOGIN_DELAY_S", 0)
     get_config.cache_clear()
-    from hushcast import settings_store
+    from audios import settings_store
     settings_store.invalidate_cache()
-    from hushcast.main import app
-    with TestClient(app, base_url="https://hushcast.example.com",
-                    headers={"Origin": "https://hushcast.example.com"}) as test_client:
+    from audios.main import app
+    with TestClient(app, base_url="https://audios.example.com",
+                    headers={"Origin": "https://audios.example.com"}) as test_client:
         yield test_client, config, key
     get_config.cache_clear()
 
@@ -66,7 +66,8 @@ def test_setup_confirmation_encryption_and_one_time_codes(client):
     secret = response.json()["manual_key"]
     assert len(secret) >= 32
     assert pyotp.parse_uri(response.json()["provisioning_uri"]).secret == secret
-    assert secret.encode() not in (config / "hushcast.db").read_bytes()
+    assert pyotp.parse_uri(response.json()["provisioning_uri"]).issuer == "Audiós"
+    assert secret.encode() not in (config / "audios.db").read_bytes()
     assert c.post("/api/auth/2fa/confirm", json={"code": "000000"}).status_code == 401
     assert c.get("/api/auth/2fa/status").json()["enabled"] is False
     old = c.cookies[auth.COOKIE_NAME]
@@ -75,12 +76,12 @@ def test_setup_confirmation_encryption_and_one_time_codes(client):
     codes = confirmation.json()["recovery_codes"]
     assert len(codes) == len(set(codes)) == 8
     assert all(len(code.replace("-", "")) == 32 for code in codes)
-    raw_db = (config / "hushcast.db").read_bytes()
+    raw_db = (config / "audios.db").read_bytes()
     assert secret.encode() not in raw_db
     assert all(code.encode() not in raw_db for code in codes)
     assert c.get("/api/auth/2fa/status").json() == {"enabled": True, "recovery_codes_remaining": 8}
     assert c.post("/api/auth/2fa/confirm", json={"code": pyotp.TOTP(secret).now()}).status_code == 409
-    c.cookies.set(auth.COOKIE_NAME, old, domain="hushcast.example.com", path="/")
+    c.cookies.set(auth.COOKIE_NAME, old, domain="audios.example.com", path="/")
     assert c.get("/api/settings").status_code == 401
 
 
@@ -112,7 +113,7 @@ def test_pre_auth_totp_replay_and_recovery(client):
     result = c.post("/api/auth/2fa/verify", json={"code": pyotp.TOTP(secret).at((int(time.time() // 30) + 1) * 30)})
     assert result.status_code == 200, result.text
     assert c.get("/api/settings").status_code == 200
-    c.cookies.set(auth.CHALLENGE_COOKIE, token, domain="hushcast.example.com", path="/")
+    c.cookies.set(auth.CHALLENGE_COOKIE, token, domain="audios.example.com", path="/")
     assert c.post("/api/auth/2fa/verify", json={"code": codes[0]}).status_code == 401
     c.post("/api/auth/logout")
     assert c.post("/api/auth/login", json={"username": "owner", "password": "correct-password"}).status_code == 200
@@ -135,9 +136,9 @@ def test_recovery_regeneration_disable_and_cookie_flags(client):
     assert regenerated.status_code == 200, regenerated.text
     new_codes = regenerated.json()["recovery_codes"]
     assert len(new_codes) == 8
-    c.cookies.set(auth.COOKIE_NAME, old, domain="hushcast.example.com", path="/")
+    c.cookies.set(auth.COOKIE_NAME, old, domain="audios.example.com", path="/")
     assert c.get("/api/settings").status_code == 401
-    c.cookies.set(auth.COOKIE_NAME, regenerated.cookies[auth.COOKIE_NAME], domain="hushcast.example.com", path="/")
+    c.cookies.set(auth.COOKIE_NAME, regenerated.cookies[auth.COOKIE_NAME], domain="audios.example.com", path="/")
     assert c.post("/api/auth/2fa/disable", json={"current_password": "bad", "code": new_codes[0]}).status_code == 403
     disabled = c.post("/api/auth/2fa/disable", json={"current_password": "correct-password", "code": new_codes[0]})
     assert disabled.status_code == 200
@@ -158,7 +159,7 @@ def test_origin_rejection_and_auth_disabled(client, monkeypatch):
     assert c.post("/api/auth/change", json={"current_password": "correct-password"},
                   headers={"Origin": "https://evil.example"}).status_code == 403
     assert c.get("/api/settings", headers={"Origin": "https://evil.example"}).status_code == 200
-    monkeypatch.setenv("HUSHCAST_AUTH", "disabled")
+    monkeypatch.setenv("AUDIOS_AUTH", "disabled")
     get_config.cache_clear()
     assert c.post("/api/auth/2fa/setup", json={"current_password": "correct-password"}).status_code == 409
 
@@ -245,12 +246,12 @@ def test_concurrent_challenge_and_recovery_consumption(client):
     c.post("/api/auth/logout")
     c.post("/api/auth/login", json={"username": "owner", "password": "correct-password"})
     token = c.cookies[auth.CHALLENGE_COOKIE]
-    from hushcast.main import app
+    from audios.main import app
 
     def verify_once():
-        worker = TestClient(app, base_url="https://hushcast.example.com",
-                            headers={"Origin": "https://hushcast.example.com"})
-        worker.cookies.set(auth.CHALLENGE_COOKIE, token, domain="hushcast.example.com", path="/")
+        worker = TestClient(app, base_url="https://audios.example.com",
+                            headers={"Origin": "https://audios.example.com"})
+        worker.cookies.set(auth.CHALLENGE_COOKIE, token, domain="audios.example.com", path="/")
         return worker.post("/api/auth/2fa/verify", json={"code": codes[0]}).status_code
 
     with ThreadPoolExecutor(max_workers=2) as pool:
@@ -293,12 +294,12 @@ def test_totp_replay_across_concurrent_challenges(client):
     c.post("/api/auth/login", json={"username": "owner", "password": "correct-password"})
     token_b = c.cookies[auth.CHALLENGE_COOKIE]
     code = pyotp.TOTP(secret).at((int(time.time() // 30) + 1) * 30)
-    from hushcast.main import app
+    from audios.main import app
 
     def verify_with(token):
-        worker = TestClient(app, base_url="https://hushcast.example.com",
-                            headers={"Origin": "https://hushcast.example.com"})
-        worker.cookies.set(auth.CHALLENGE_COOKIE, token, domain="hushcast.example.com", path="/")
+        worker = TestClient(app, base_url="https://audios.example.com",
+                            headers={"Origin": "https://audios.example.com"})
+        worker.cookies.set(auth.CHALLENGE_COOKIE, token, domain="audios.example.com", path="/")
         return worker.post("/api/auth/2fa/verify", json={"code": code}).status_code
 
     with ThreadPoolExecutor(max_workers=2) as pool:

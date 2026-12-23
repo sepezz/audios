@@ -1,13 +1,13 @@
 import pytest
 
-from hushcast.detection.corrections import (
+from audios.detection.corrections import (
     Correction,
     build_distill_messages,
     build_excerpt,
     parse_distill_response,
 )
-from hushcast.detection.prompts import Chunk, build_messages
-from hushcast.transcription.base import Transcript, TranscriptSegment
+from audios.detection.prompts import Chunk, build_messages
+from audios.transcription.base import Transcript, TranscriptSegment
 
 
 def make_transcript():
@@ -102,7 +102,7 @@ class TestPromptLayering:
 
 @pytest.fixture
 def active_hint_settings(tmp_path):
-    from hushcast.settings_store import DEFAULTS
+    from audios.settings_store import DEFAULTS
     key = tmp_path / "key"
     key.write_text("test-key")
     return dict(DEFAULTS, ad_detection_mode="whole_episode",
@@ -114,8 +114,8 @@ async def test_distill_uses_active_provider_and_records_quota(active_hint_settin
     from contextlib import asynccontextmanager
     from unittest.mock import AsyncMock
 
-    from hushcast.detection import corrections
-    from hushcast.detection.llm import ChatResult, LLMClient
+    from audios.detection import corrections
+    from audios.detection.llm import ChatResult, LLMClient
 
     admissions = []
 
@@ -147,7 +147,7 @@ async def test_distill_uses_active_provider_and_records_quota(active_hint_settin
 
 
 def test_distill_legacy_keeps_its_configured_provider(active_hint_settings):
-    from hushcast.detection.corrections import distill_client
+    from audios.detection.corrections import distill_client
     client = distill_client(dict(active_hint_settings, ad_detection_mode="legacy"))
     assert client.base_url == "http://unavailable-local/v1"
     assert client.model == "old-local-model"
@@ -158,8 +158,8 @@ async def test_distill_quota_deferral_does_not_call_provider(active_hint_setting
     from datetime import UTC, datetime
     from unittest.mock import AsyncMock
 
-    from hushcast.detection import corrections
-    from hushcast.detection.llm import LLMClient
+    from audios.detection import corrections
+    from audios.detection.llm import LLMClient
 
     @asynccontextmanager
     async def attempt(*args):
@@ -175,7 +175,7 @@ async def test_distill_quota_deferral_does_not_call_provider(active_hint_setting
 
 
 def test_whole_episode_request_includes_accepted_hints(active_hint_settings):
-    from hushcast.detection.whole_episode import build_request
+    from audios.detection.whole_episode import build_request
     body = build_request(
         make_transcript(), "Podcast", "Episode",
         dict(active_hint_settings, global_learned_hints="Global correction"),

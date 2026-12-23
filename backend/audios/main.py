@@ -43,7 +43,7 @@ async def lifespan(app: FastAPI):
     await worker.start()
     await scheduler.start()
     log.info(
-        "hushcast %s ready (public_url=%s, auth=%s)",
+        "Audiós %s ready (public_url=%s, auth=%s)",
         __version__,
         config.public_url,
         auth.mode(),
@@ -54,14 +54,14 @@ async def lifespan(app: FastAPI):
     await dispose_db()
 
 
-app = FastAPI(title="hushcast", version=__version__, lifespan=lifespan)
+app = FastAPI(title="Audiós", version=__version__, lifespan=lifespan)
 
 
 @app.middleware("http")
 async def auth_guard(request: Request, call_next):
     """401 unauthenticated /api requests. /p/* (token-gated feeds), /healthz,
     and the SPA shell stay public. The login/setup endpoints exempt themselves
-    via auth.PUBLIC_API_PATHS. No-op when HUSHCAST_AUTH=disabled."""
+    via auth.PUBLIC_API_PATHS. No-op when AUDIOS_AUTH=disabled."""
     try:
         auth.check_origin(request)
     except HTTPException as exc:

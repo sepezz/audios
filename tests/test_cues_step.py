@@ -2,11 +2,11 @@
 import json
 from pathlib import Path
 
-from hushcast.config import AppConfig
-from hushcast.cues.base import Cue
-from hushcast.pipeline.context import EpisodeContext
-from hushcast.pipeline.steps import cues as cues_step
-from hushcast.settings_store import DEFAULTS
+from audios.config import AppConfig
+from audios.cues.base import Cue
+from audios.pipeline.context import EpisodeContext
+from audios.pipeline.steps import cues as cues_step
+from audios.settings_store import DEFAULTS
 
 
 def make_ctx(tmp_path: Path, **settings_overrides) -> EpisodeContext:
@@ -45,7 +45,7 @@ async def test_silencedetect_failure_writes_empty(tmp_path, monkeypatch):
     async def boom(self, path):
         raise RuntimeError("no ffmpeg here")
 
-    monkeypatch.setattr("hushcast.cues.silencedetect.SilenceDetectProvider.detect", boom)
+    monkeypatch.setattr("audios.cues.silencedetect.SilenceDetectProvider.detect", boom)
     await cues_step.run(ctx)  # must not raise
     assert ctx.cues_path.exists()
     assert cues_step.load_cues(ctx) == []
@@ -61,8 +61,8 @@ async def test_remote_failure_falls_back_to_silencedetect(tmp_path, monkeypatch)
     async def fake_silence(self, path):
         return [Cue(start=0.0, end=3.0, kind="silence")]
 
-    monkeypatch.setattr("hushcast.cues.ina_client.InaClient.detect", remote_boom)
-    monkeypatch.setattr("hushcast.cues.silencedetect.SilenceDetectProvider.detect", fake_silence)
+    monkeypatch.setattr("audios.cues.ina_client.InaClient.detect", remote_boom)
+    monkeypatch.setattr("audios.cues.silencedetect.SilenceDetectProvider.detect", fake_silence)
     await cues_step.run(ctx)
     assert cues_step.load_cues(ctx) == [Cue(start=0.0, end=3.0, kind="silence")]
     assert ctx.metrics["cue_provider_used"] == "silence"

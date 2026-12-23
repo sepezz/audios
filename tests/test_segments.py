@@ -1,7 +1,7 @@
 import pytest
 
-from hushcast.detection.refine import WordGap
-from hushcast.detection.segments import (
+from audios.detection.refine import WordGap
+from audios.detection.segments import (
     AdSegment,
     DetectionRejected,
     bridge_over_cues,

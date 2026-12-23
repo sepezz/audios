@@ -12,16 +12,16 @@ from fastapi.testclient import TestClient
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
-from hushcast import notification_outbox, notifications
-from hushcast.db import Base
-from hushcast.models import (
+from audios import notification_outbox, notifications
+from audios.db import Base
+from audios.models import (
     Episode,
     Feed,
     NotificationDelivery,
     NotificationIncident,
     utcnow,
 )
-from hushcast.settings_store import (
+from audios.settings_store import (
     APPRISE_MASK,
     DEFAULTS,
     masked,
@@ -90,7 +90,7 @@ async def test_successful_episode_closes_only_its_old_job_alerts(factory):
 
 
 async def test_pending_delivery_survives_restart_and_retries(factory, monkeypatch):
-    from hushcast import db
+    from audios import db
 
     monkeypatch.setattr(db, "session_factory", lambda: factory)
 
@@ -171,14 +171,14 @@ def test_smtp_failures_sanitized(tmp_path, monkeypatch, caplog, exception, code)
 
 
 def test_email_endpoint_auth_origin_and_rate_limit(tmp_path, monkeypatch):
-    from hushcast import settings_store
-    from hushcast.api import settings as settings_api
-    from hushcast.config import get_config
-    from hushcast.main import app
+    from audios import settings_store
+    from audios.api import settings as settings_api
+    from audios.config import get_config
+    from audios.main import app
 
-    monkeypatch.setenv("HUSHCAST_CONFIG_DIR", str(tmp_path / "config"))
-    monkeypatch.setenv("HUSHCAST_DATA_DIR", str(tmp_path / "data"))
-    monkeypatch.setenv("HUSHCAST_AUTH", "enabled")
+    monkeypatch.setenv("AUDIOS_CONFIG_DIR", str(tmp_path / "config"))
+    monkeypatch.setenv("AUDIOS_DATA_DIR", str(tmp_path / "data"))
+    monkeypatch.setenv("AUDIOS_AUTH", "enabled")
     get_config.cache_clear()
     settings_store.invalidate_cache()
     now = 5.0
@@ -210,9 +210,9 @@ def test_email_endpoint_auth_origin_and_rate_limit(tmp_path, monkeypatch):
     ("transient_exhausted", "failed"),
 ])
 async def test_step_wait_and_retry_do_not_alert_early(monkeypatch, failure, expected_status):
-    from hushcast.detection.gemini_quota import QuotaDeferred
-    from hushcast.models import Episode, Job
-    from hushcast.pipeline import worker as worker_module
+    from audios.detection.gemini_quota import QuotaDeferred
+    from audios.models import Episode, Job
+    from audios.pipeline import worker as worker_module
 
     episode = Episode(id=1, status="transcribing", retry_count=0, last_failed_step=None)
     jobs = {}
@@ -261,9 +261,9 @@ async def test_step_wait_and_retry_do_not_alert_early(monkeypatch, failure, expe
 
 
 async def test_saved_transcription_failure_sends_terminal_alert(monkeypatch):
-    from hushcast.errors import TranscriptionJobFailed
-    from hushcast.models import Episode
-    from hushcast.pipeline import worker as worker_module
+    from audios.errors import TranscriptionJobFailed
+    from audios.models import Episode
+    from audios.pipeline import worker as worker_module
 
     episode = Episode(id=1, status="downloading", retry_count=0, last_failed_step=None)
     jobs = {}
@@ -306,9 +306,9 @@ async def test_saved_transcription_failure_sends_terminal_alert(monkeypatch):
 
 
 async def test_whisper_outage_defers_episode_and_recovers(factory, monkeypatch):
-    from hushcast import db
-    from hushcast.pipeline import state
-    from hushcast.pipeline import worker as worker_module
+    from audios import db
+    from audios.pipeline import state
+    from audios.pipeline import worker as worker_module
 
     monkeypatch.setattr(worker_module, "session_factory", lambda: factory)
     monkeypatch.setattr(db, "session_factory", lambda: factory)
@@ -356,7 +356,7 @@ async def test_whisper_outage_defers_episode_and_recovers(factory, monkeypatch):
         async def health_check(self):
             return None
 
-    from hushcast.transcription import openai_compat
+    from audios.transcription import openai_compat
 
     monkeypatch.setattr(openai_compat, "build_transcriber", lambda _: Healthy())
     async def current(_):
@@ -372,8 +372,8 @@ async def test_whisper_outage_defers_episode_and_recovers(factory, monkeypatch):
 
 
 async def test_cleanup_three_failures_then_recovery(factory, tmp_path, monkeypatch):
-    from hushcast import db, delivery
-    from hushcast.pipeline import state
+    from audios import db, delivery
+    from audios.pipeline import state
 
     monkeypatch.setattr(db, "session_factory", lambda: factory)
     monkeypatch.setattr(delivery, "session_factory", lambda: factory)

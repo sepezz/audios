@@ -6,12 +6,12 @@ from types import SimpleNamespace
 import httpx
 import pytest
 
-from hushcast.api.episodes import _call_events
-from hushcast.detection import llm, verification
-from hushcast.detection.segments import AdSegment
-from hushcast.pipeline.steps.detect import finalize_segments
-from hushcast.settings_store import DEFAULTS, validate_ad_verification_settings
-from hushcast.transcription.base import Transcript, TranscriptSegment
+from audios.api.episodes import _call_events
+from audios.detection import llm, verification
+from audios.detection.segments import AdSegment
+from audios.pipeline.steps.detect import finalize_segments
+from audios.settings_store import DEFAULTS, validate_ad_verification_settings
+from audios.transcription.base import Transcript, TranscriptSegment
 
 
 def transcript(*lines):

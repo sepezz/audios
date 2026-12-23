@@ -8,7 +8,7 @@ import pytest
 from fastapi import FastAPI, Request
 from fastapi.testclient import TestClient
 
-from hushcast.serve import audio_delivery
+from audios.serve import audio_delivery
 
 
 @pytest.fixture

@@ -1,4 +1,4 @@
-from hushcast.transcription.base import Transcript, TranscriptSegment, Word
+from audios.transcription.base import Transcript, TranscriptSegment, Word
 
 
 def _transcript(language, segments):

@@ -106,7 +106,7 @@ export function NotificationsPage() {
         </label>
       </div>
       <h3>Email notifications</h3>
-      <p className="field-hint">SMTP password is configured with a read-only secret file outside Hushcast. Password status: {settings.smtp_password_configured ? "Configured" : "Not configured"}.</p>
+      <p className="field-hint">SMTP password is configured with a read-only secret file outside Audiós. Password status: {settings.smtp_password_configured ? "Configured" : "Not configured"}.</p>
       <label className="field field-inline"><Input type="checkbox" checked={emailSettings.email_notifications_enabled}
         onChange={(e) => setEmailSettings((v) => ({...v, email_notifications_enabled: e.target.checked}))} /> Enable email notifications</label>
       <div className="form-row">

@@ -5,8 +5,8 @@ from types import SimpleNamespace
 import httpx
 import pytest
 
-from hushcast.errors import TranscriptionJobFailed
-from hushcast.transcription import durable_jobs
+from audios.errors import TranscriptionJobFailed
+from audios.transcription import durable_jobs
 
 
 @pytest.mark.asyncio
@@ -54,7 +54,7 @@ async def test_lost_upload_response_reconnects_without_duplicate_work(tmp_path, 
     assert any(item.get("percent") == 50 for item in progress)
     ticket = json.loads(audio.with_name(audio.name + ".whisper-job.json").read_text())
     assert ticket["accepted"] is True
-    # A restarted Hushcast retrieves the completed job without uploading again.
+    # A restarted Audiós retrieves the completed job without uploading again.
     await durable_jobs.transcribe_job(provider, audio, {"model": "small"}, "audio/wav")
     assert len(submissions) == 1
 

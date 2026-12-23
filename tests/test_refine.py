@@ -1,12 +1,12 @@
-from hushcast.detection.refine import (
+from audios.detection.refine import (
     WordGap,
     collect_words,
     count_moved,
     refine_boundaries,
     word_gaps,
 )
-from hushcast.detection.segments import AdSegment
-from hushcast.transcription.base import Transcript, TranscriptSegment, Word
+from audios.detection.segments import AdSegment
+from audios.transcription.base import Transcript, TranscriptSegment, Word
 
 
 def seg(start, end, category="ad", confidence=0.9, reason=""):

@@ -25,8 +25,9 @@ from .models import AuthAccount, AuthLoginChallenge, AuthRecoveryCode, utcnow
 
 log = logging.getLogger(__name__)
 router = APIRouter(prefix="/api/auth", tags=["auth"])
-COOKIE_NAME = "hushcast_session"
-CHALLENGE_COOKIE = "hushcast_pre_auth"
+COOKIE_NAME = "audios_session"
+CHALLENGE_COOKIE = "audios_pre_auth"
+_LEGACY_COOKIES = {COOKIE_NAME: "hushcast_session", CHALLENGE_COOKIE: "hushcast_pre_auth"}
 SESSION_TTL_S = 30 * 24 * 3600
 CHALLENGE_TTL_S = 300
 PENDING_TTL_S = 600
@@ -102,6 +103,7 @@ def _decrypt(ciphertext: str) -> str:
 
 def _recovery_hash(code: str) -> str:
     normalized = re.sub(r"[\s-]", "", code).upper()
+    # This label is part of the format of existing recovery codes.
     recovery_key = hmac.new(_totp_key_material(), b"hushcast-recovery-hash-v1", hashlib.sha256).digest()
     return hmac.new(recovery_key, normalized.encode(), hashlib.sha256).hexdigest()
 
@@ -145,12 +147,17 @@ def _cookie_options(max_age: int) -> dict:
             "samesite": "lax", "path": "/"}
 
 
+def _read_cookie(request: Request, name: str) -> str:
+    return request.cookies.get(name, request.cookies.get(_LEGACY_COOKIES[name], ""))
+
+
 def _set_session_cookie(response: Response, account: AuthAccount) -> None:
     response.set_cookie(COOKIE_NAME, issue_token(account), **_cookie_options(SESSION_TTL_S))
 
 
 def _clear_cookie(response: Response, name: str) -> None:
-    response.delete_cookie(name, path="/", secure=get_config().secure_cookies, samesite="lax")
+    for key in (name, _LEGACY_COOKIES[name]):
+        response.delete_cookie(key, path="/", secure=get_config().secure_cookies, samesite="lax")
 
 
 async def refresh(session: AsyncSession) -> None:
@@ -184,7 +191,7 @@ async def initialize_mode(session: AsyncSession) -> None:
 async def request_authenticated(request: Request, session: AsyncSession) -> bool:
     if get_config().auth_disabled:
         return True
-    token = request.cookies.get(COOKIE_NAME)
+    token = _read_cookie(request, COOKIE_NAME)
     parts = _token_parts(token) if token else None
     if parts is None:
         return False
@@ -262,7 +269,7 @@ async def _write_lock(session: AsyncSession) -> None:
 
 async def _current_account(request: Request, session: AsyncSession) -> AuthAccount:
     _require_builtin()
-    token = request.cookies.get(COOKIE_NAME)
+    token = _read_cookie(request, COOKIE_NAME)
     parts = _token_parts(token) if token else None
     if parts is None:
         raise HTTPException(401, "authentication required")
@@ -273,7 +280,7 @@ async def _current_account(request: Request, session: AsyncSession) -> AuthAccou
 
 
 def _binding(request: Request) -> str:
-    parts = _token_parts(request.cookies.get(COOKIE_NAME, ""))
+    parts = _token_parts(_read_cookie(request, COOKIE_NAME))
     if parts is None:
         raise HTTPException(401, "authentication required")
     return hashlib.sha256(parts[2].encode()).hexdigest()
@@ -406,7 +413,7 @@ async def verify_login(body: CodeBody, request: Request, response: Response,
                        session: AsyncSession = Depends(get_session)) -> dict:
     _require_builtin()
     await _write_lock(session)
-    token = request.cookies.get(CHALLENGE_COOKIE, "")
+    token = _read_cookie(request, CHALLENGE_COOKIE)
     digest = hashlib.sha256(token.encode()).hexdigest()
     challenge = (await session.execute(select(AuthLoginChallenge).where(
         AuthLoginChallenge.token_hash == digest))).scalar_one_or_none()
@@ -491,7 +498,7 @@ async def factor_setup(body: PasswordBody, request: Request, response: Response,
     response.headers.update({"Cache-Control": "no-store", "Pragma": "no-cache",
                              "Referrer-Policy": "no-referrer"})
     return {"provisioning_uri": pyotp.TOTP(secret).provisioning_uri(
-        name=account.username, issuer_name="Hushcast"), "manual_key": secret}
+        name=account.username, issuer_name="Audiós"), "manual_key": secret}
 
 
 def _pending(account: AuthAccount, request: Request) -> str:

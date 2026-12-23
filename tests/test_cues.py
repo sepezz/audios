@@ -1,8 +1,8 @@
 import json
 
-from hushcast.cues.base import Cue, cues_from_json, cues_to_json
-from hushcast.cues.ina_client import parse_ina_response
-from hushcast.cues.silencedetect import parse_silencedetect
+from audios.cues.base import Cue, cues_from_json, cues_to_json
+from audios.cues.ina_client import parse_ina_response
+from audios.cues.silencedetect import parse_silencedetect
 
 FFMPEG_STDERR = """\
 Input #0, mp3, from 'ep.mp3':

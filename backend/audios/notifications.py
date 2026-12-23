@@ -24,11 +24,11 @@ from .config import get_config
 log = logging.getLogger(__name__)
 
 # Must use jsDelivr for hotlinking from the repo
-_ICON_URL = "https://cdn.jsdelivr.net/gh/msitt/hushcast@master/frontend/public/icon-512.png"
+_ICON_URL = "https://cdn.jsdelivr.net/gh/sepezz/audios@master/frontend/public/icon-512.png"
 _ASSET = apprise.AppriseAsset(
-    app_id="Hushcast",
+    app_id="Audiós",
     app_desc="Self-hosted podcast ad-removal server",
-    app_url="https://github.com/msitt/hushcast",
+    app_url="https://github.com/sepezz/audios",
     image_url_mask=_ICON_URL,
     image_url_logo=_ICON_URL,
 )
@@ -81,8 +81,8 @@ async def send_test(urls: list[str]) -> tuple[bool, str]:
         return False, f"could not parse {bad} of {len(urls)} URL(s), check the scheme/format"
     try:
         ok = await apobj.async_notify(
-            title="Hushcast test notification",
-            body="This is a test notification from Hushcast.",
+            title="Audiós test notification",
+            body="This is a test notification from Audiós.",
         )
         return ok, ("sent" if ok else "one or more targets rejected the notification")
     except Exception:

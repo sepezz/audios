@@ -1,5 +1,5 @@
-from hushcast.cues.base import Cue
-from hushcast.detection.prompts import (
+from audios.cues.base import Cue
+from audios.detection.prompts import (
     CUE_EXPLANATION,
     boundaries,
     build_lines,
@@ -7,7 +7,7 @@ from hushcast.detection.prompts import (
     chunk_transcript,
     render_lines,
 )
-from hushcast.transcription.base import Transcript, TranscriptSegment
+from audios.transcription.base import Transcript, TranscriptSegment
 
 
 def make_transcript(n_segments=100, seg_len=10.0, text="hello world this is a test sentence"):

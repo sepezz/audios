@@ -2,8 +2,8 @@
 import pytest
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
-from hushcast.models import Setting
-from hushcast.settings_store import (
+from audios.models import Setting
+from audios.settings_store import (
     DEFAULT_DETECTION_PROMPT,
     DEFAULTS,
     get_all,

@@ -1,7 +1,7 @@
 """Human-readable step error descriptions (worker._describe_error)."""
 import httpx
 
-from hushcast.pipeline.worker import _describe_error
+from audios.pipeline.worker import _describe_error
 
 
 def test_read_timeout_names_setting_and_value():

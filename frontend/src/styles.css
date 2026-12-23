@@ -1,5 +1,5 @@
 /* ============================================================
-   hushcast design system
+   Audiós design system
    Typeface: Space Grotesk (display) + IBM Plex Sans (UI), self-hosted.
    Theme: light/dark from one token set, driven by data-theme on <html>
    (set pre-paint in index.html, managed by src/theme.ts; "system"
@@ -1967,7 +1967,7 @@ a.alert-row:hover {
 .recovery-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
 .recovery-grid code { overflow-wrap: anywhere; }
 
-/* MUI controls use the shared theme. Layout styles remain specific to Hushcast. */
+/* MUI controls use the shared theme. Layout styles remain specific to Audiós. */
 .form-row > .MuiFormControl-root {
   flex: 1;
   min-width: 180px;

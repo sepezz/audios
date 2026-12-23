@@ -1,0 +1,1 @@
+- Hushcast is now Audiós. Existing subscriptions, accounts, recovery codes and settings continue to work. New installations use the `audios` Compose service and `AUDIOS_*` settings.

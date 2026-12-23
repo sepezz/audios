@@ -1,7 +1,7 @@
 """Runtime log-level control.
 
 The DB setting `log_level` is the normal source of truth: editable from the
-System page and applied immediately, no restart. HUSHCAST_LOG_LEVEL, when set,
+System page and applied immediately, no restart. AUDIOS_LOG_LEVEL, when set,
 is an explicit override that always wins. It exists for debugging setups
 where the DB or UI can't be reached, so a stored value must not mask it.
 """
@@ -15,7 +15,7 @@ from .config import get_config
 LEVELS = ("DEBUG", "INFO", "WARNING", "ERROR")
 
 # Third-party loggers pinned at WARNING at every level so the log stays focused
-# on hushcast's own output.
+# on Audiós’ own output.
 NOISY = ("sqlalchemy", "aiosqlite", "httpcore", "apscheduler", "python_multipart", "urllib3")
 
 

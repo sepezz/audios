@@ -101,7 +101,7 @@ export function PodcastsPage() {
           <div className="empty-icon"><HeadphonesIcon size={36} weight="duotone" /></div>
           <h2>No podcasts yet</h2>
           <p>
-            Search for a podcast or add an RSS feed, and hushcast will download episodes, transcribe them, find the ads, and serve you a
+            Search for a podcast or add an RSS feed, and Audiós will download episodes, transcribe them, find the ads, and serve you a
             clean feed to subscribe to.
           </p>
           <ActionButton className="btn btn-primary" onClick={() => setShowAdd(true)}>

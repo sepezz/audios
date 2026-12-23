@@ -1,6 +1,6 @@
 import pytest
 
-from hushcast.detection.llm import parse_json_object, parse_segments
+from audios.detection.llm import parse_json_object, parse_segments
 
 
 def test_plain_json():

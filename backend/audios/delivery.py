@@ -190,7 +190,7 @@ async def purge_episode(episode_id: int, *, grace_minutes: int, now: datetime | 
                 settings = await settings_store.get_all(session)
                 await observe(session, kind="delivery_cleanup_failed", key=f"cleanup:{episode_id}",
                               reason="invalid_path", open_after=3,
-                              subject="[Hushcast] Cleanup requires attention",
+                              subject="[Audiós] Cleanup requires attention",
                               body=f"Episode ID: {episode_id}. Stored delivery path is invalid. Manual attention required.",
                               settings=settings)
                 await session.commit()
@@ -205,8 +205,8 @@ async def purge_episode(episode_id: int, *, grace_minutes: int, now: datetime | 
                 settings = await settings_store.get_all(session)
                 await observe(session, kind="delivery_cleanup_failed", key=f"cleanup:{episode_id}",
                               reason="file_deletion_failed", open_after=3,
-                              subject="[Hushcast] Cleanup requires attention",
-                              body=f"Episode ID: {episode_id}. File deletion failed on repeated sweeps. Hushcast will retry.",
+                              subject="[Audiós] Cleanup requires attention",
+                              body=f"Episode ID: {episode_id}. File deletion failed on repeated sweeps. Audiós will retry.",
                               settings=settings)
                 await session.commit()
                 return False
@@ -215,7 +215,7 @@ async def purge_episode(episode_id: int, *, grace_minutes: int, now: datetime | 
             episode.delivery_purged_at = now
             settings = await settings_store.get_all(session)
             await resolve(session, key=f"cleanup:{episode_id}",
-                          subject="[Hushcast] Cleanup recovered",
+                          subject="[Audiós] Cleanup recovered",
                           body=f"Episode ID: {episode_id}. Delivery cleanup completed.", settings=settings)
             await session.commit()
             log.info("delivery cleanup purged episode %d", episode_id)

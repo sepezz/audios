@@ -4,8 +4,8 @@ import json
 import httpx
 import pytest
 
-from hushcast.detection import llm
-from hushcast.settings_store import DEFAULTS
+from audios.detection import llm
+from audios.settings_store import DEFAULTS
 
 
 def settings(extra_params=None):

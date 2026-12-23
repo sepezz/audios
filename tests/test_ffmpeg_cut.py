@@ -4,7 +4,7 @@ import subprocess
 
 import pytest
 
-from hushcast.audio import ffmpeg
+from audios.audio import ffmpeg
 
 pytestmark = pytest.mark.skipif(shutil.which("ffmpeg") is None, reason="ffmpeg not installed")
 

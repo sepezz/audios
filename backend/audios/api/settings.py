@@ -124,5 +124,5 @@ async def test_email(session: AsyncSession = Depends(get_session)) -> dict[str, 
             raise HTTPException(429, "test_email_rate_limited")
         _last_test_email = now
     settings = await settings_store.get_all(session)
-    ok, code = await deliver_email("[Hushcast] Test email", "This is a Hushcast test email.", settings)
+    ok, code = await deliver_email("[Audiós] Test email", "This is a Audiós test email.", settings)
     return {"ok": ok, "message": code}

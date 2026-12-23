@@ -1,8 +1,8 @@
 """Unit tests for the System page helpers: log ring buffer, provider labels."""
 import logging
 
-from hushcast.api.system import provider_host
-from hushcast.logbuffer import RingBufferHandler
+from audios.api.system import provider_host
+from audios.logbuffer import RingBufferHandler
 
 
 def make_logger(handler: RingBufferHandler) -> logging.Logger:

@@ -8,11 +8,11 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 from starlette.requests import Request
 
-from hushcast import delivery
-from hushcast.db import Base
-from hushcast.models import AudioDeliveryObservation, Episode, Feed
-from hushcast.pipeline import scheduler
-from hushcast.serve import rss
+from audios import delivery
+from audios.db import Base
+from audios.models import AudioDeliveryObservation, Episode, Feed
+from audios.pipeline import scheduler
+from audios.serve import rss
 
 NOW = datetime(2026, 9, 28, 12, tzinfo=UTC)
 

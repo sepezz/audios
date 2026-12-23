@@ -6,18 +6,18 @@ import pytest
 from alembic import command
 from alembic.config import Config
 
-from hushcast import auth
-from hushcast.config import get_config
+from audios import auth
+from audios.config import get_config
 
 
 def test_credential_migration_and_safe_downgrade(tmp_path, monkeypatch):
     config_dir = tmp_path / "config"
     config_dir.mkdir()
-    monkeypatch.setenv("HUSHCAST_CONFIG_DIR", str(config_dir))
+    monkeypatch.setenv("AUDIOS_CONFIG_DIR", str(config_dir))
     get_config.cache_clear()
     cfg = Config("alembic.ini")
     command.upgrade(cfg, "e2f7c90a4b61")
-    db = config_dir / "hushcast.db"
+    db = config_dir / "audios.db"
     password_hash = auth.hash_password("test-password")
     with sqlite3.connect(db) as conn:
         conn.execute("INSERT INTO settings (key,value,is_secret) VALUES (?,?,1)",

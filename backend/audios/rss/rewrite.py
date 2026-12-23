@@ -47,18 +47,18 @@ def build_feed_xml(
         return el
 
     base = public_url.rstrip("/")
-    sub(channel, "title", f"[hushcast] {feed.title}")
+    sub(channel, "title", f"[Audiós] {feed.title}")
     sub(channel, "link", feed.link or feed.source_url)
     sub(channel, "description", feed.description or "")
     sub(channel, "language", "en")
-    sub(channel, "generator", "hushcast")
+    sub(channel, "generator", "Audiós")
     if feed.author:
         sub(channel, f"{{{ITUNES_NS}}}author", feed.author)
     if feed.image_url:
         sub(channel, f"{{{ITUNES_NS}}}image", href=feed.image_url)
         image = sub(channel, "image")
         sub(image, "url", feed.image_url)
-        sub(image, "title", f"[hushcast] {feed.title}")
+        sub(image, "title", f"[Audiós] {feed.title}")
         sub(image, "link", feed.link or feed.source_url)
 
     for ep in episodes:

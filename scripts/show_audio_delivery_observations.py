@@ -13,6 +13,7 @@ from pathlib import Path
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--container", default="audios", help="Docker container name for live reads.")
     parser.add_argument("--db", type=Path, help="Offline DB copy. Omit to read live DB inside Docker.")
     parser.add_argument("--after-id", type=int, default=0)
     parser.add_argument("--episode-id", type=int)
@@ -21,10 +22,16 @@ def main() -> None:
     if args.after_id < 0 or args.limit < 1 or args.limit > 1000:
         parser.error("after-id must be nonnegative and limit must be 1..1000")
 
+    if args.db is None and sys.argv[0] == "-" and sys.platform == "linux":
+        # Running this script on stdin inside the container.
+        from audios.config import AppConfig
+
+        # docker exec does not inherit variables exported by the entrypoint.
+        directory = os.getenv("AUDIOS_CONFIG_DIR") or os.getenv("HUSHCAST_CONFIG_DIR") or "/config"
+        args.db = AppConfig(config_dir=directory).database_path
     if args.db is None:
         command = [
-            "docker", "exec", "-i", "hushcast", "python", "-",
-            "--db", "/config/hushcast.db",
+            "docker", "exec", "-i", args.container, "python", "-",
             "--after-id", str(args.after_id), "--limit", str(args.limit),
         ]
         if args.episode_id is not None:
@@ -33,11 +40,13 @@ def main() -> None:
         return
 
     if sys.platform == "darwin":
-        config_dirs = [Path(__file__).resolve().parents[1] / "config", Path.home() / "hushcast" / "config"]
-        if config_dir := os.environ.get("HUSHCAST_CONFIG_DIR"):
-            config_dirs.append(Path(config_dir).expanduser())
+        config_dirs = [Path(__file__).resolve().parents[1] / "config", Path.home() / "audios" / "config"]
+        config_dirs.append(Path.home() / "hushcast" / "config")
+        for key in ("AUDIOS_CONFIG_DIR", "HUSHCAST_CONFIG_DIR"):
+            if config_dir := os.environ.get(key):
+                config_dirs.append(Path(config_dir).expanduser())
         if any(args.db.resolve().is_relative_to(path.resolve()) for path in config_dirs):
-            parser.error("Refusing host-side SQLite access to live Hushcast config. Omit --db to read inside Docker.")
+            parser.error("Refusing host-side SQLite access to live Audiós config. Omit --db to read inside Docker.")
 
     # Read-only, fixed-column selection. No path, token, or request headers exist
     # in the table and no URL is constructed by this script.

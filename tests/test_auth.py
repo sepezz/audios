@@ -3,7 +3,7 @@
 import pytest
 from fastapi.testclient import TestClient
 
-from hushcast import auth
+from audios import auth
 
 # ---------- pure unit tests ----------
 
@@ -23,7 +23,7 @@ def test_two_hashes_of_same_password_differ():
 
 def test_token_roundtrip(monkeypatch):
     monkeypatch.setattr(auth, "_signing_key", b"k" * 32)
-    from hushcast.models import AuthAccount
+    from audios.models import AuthAccount
     account = AuthAccount(id=1, username="me", password_hash="hash", session_version=1)
     token = auth.issue_token(account)
     assert auth._token_parts(token)[:2] == (1, 1)
@@ -60,25 +60,25 @@ def make_client(tmp_path_factory, monkeypatch):
     """Real app with fresh config/data dirs. Call with auth env value or None."""
 
     def _make(auth_env: str | None = None) -> TestClient:
-        monkeypatch.setenv("HUSHCAST_DATA_DIR", str(tmp_path_factory.mktemp("data")))
-        monkeypatch.setenv("HUSHCAST_CONFIG_DIR", str(tmp_path_factory.mktemp("config")))
+        monkeypatch.setenv("AUDIOS_DATA_DIR", str(tmp_path_factory.mktemp("data")))
+        monkeypatch.setenv("AUDIOS_CONFIG_DIR", str(tmp_path_factory.mktemp("config")))
         if auth_env is not None:
-            monkeypatch.setenv("HUSHCAST_AUTH", auth_env)
+            monkeypatch.setenv("AUDIOS_AUTH", auth_env)
         else:
-            monkeypatch.delenv("HUSHCAST_AUTH", raising=False)
+            monkeypatch.delenv("AUDIOS_AUTH", raising=False)
         monkeypatch.setattr(auth, "FAILED_LOGIN_DELAY_S", 0)
 
-        from hushcast import settings_store
-        from hushcast.config import get_config
+        from audios import settings_store
+        from audios.config import get_config
 
         get_config.cache_clear()
         settings_store.invalidate_cache()
-        from hushcast.main import app
+        from audios.main import app
 
         return TestClient(app, headers={"Origin": "http://localhost:4874"})
 
     yield _make
-    from hushcast.config import get_config
+    from audios.config import get_config
 
     get_config.cache_clear()
 
@@ -178,15 +178,26 @@ def test_credentials_survive_restart(make_client, monkeypatch):
         config_dir = client.get("/api/system/info").json()["config_dir"]
 
     # same config dir, new app lifecycle (auth.refresh reloads from the DB)
-    monkeypatch.setenv("HUSHCAST_CONFIG_DIR", config_dir)
-    from hushcast import settings_store
-    from hushcast.config import get_config
+    monkeypatch.setenv("AUDIOS_CONFIG_DIR", config_dir)
+    from audios import settings_store
+    from audios.config import get_config
 
     get_config.cache_clear()
     settings_store.invalidate_cache()
-    from hushcast.main import app
+    from audios.main import app
 
     with TestClient(app, headers={"Origin": "http://localhost:4874"}) as client2:
         assert client2.get("/api/auth/status").json()["mode"] == "login"
         client2.cookies.set(auth.COOKIE_NAME, cookie)
         assert client2.get("/api/settings").status_code == 200
+
+
+def test_existing_session_survives_upgrade_and_logs_out(make_client):
+    with make_client() as client:
+        client.post("/api/auth/setup", json={"username": "me", "password": "test-password"})
+        token = client.cookies[auth.COOKIE_NAME]
+        client.cookies.clear()
+        client.cookies.set("hushcast_session", token, domain="testserver.local", path="/")
+        assert client.get("/api/settings").status_code == 200
+        assert client.post("/api/auth/logout").status_code == 200
+        assert client.get("/api/settings").status_code == 401

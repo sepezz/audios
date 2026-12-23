@@ -1,6 +1,6 @@
 import pytest
 
-from hushcast.detection.llm import MALFORMED_RETRIES, ChatResult, _detect_chunk
+from audios.detection.llm import MALFORMED_RETRIES, ChatResult, _detect_chunk
 
 GOOD = '{"segments": [{"start": 0.0, "end": 29.8, "category": "sponsor", "confidence": 0.9, "reason": "ok"}]}'
 PROSE = "We need to identify ad segments. Let's go through the transcript lines."

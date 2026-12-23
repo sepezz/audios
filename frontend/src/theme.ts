@@ -7,7 +7,7 @@ import { useSyncExternalStore } from "react";
  */
 export type ThemePreference = "light" | "system" | "dark";
 
-const STORAGE_KEY = "hushcast-theme";
+const STORAGE_KEY = "audios-theme";
 const media = window.matchMedia("(prefers-color-scheme: dark)");
 const listeners = new Set<() => void>();
 

@@ -25,10 +25,10 @@ export function TwoFactorSection() {
         window.removeEventListener("popstate", guard);
         window.history.back();
       } else {
-        window.history.pushState({ hushcastRecoveryGuard: true }, "", window.location.href);
+        window.history.pushState({ audiosRecoveryGuard: true }, "", window.location.href);
       }
     };
-    window.history.pushState({ hushcastRecoveryGuard: true }, "", window.location.href);
+    window.history.pushState({ audiosRecoveryGuard: true }, "", window.location.href);
     window.addEventListener("beforeunload", warn);
     window.addEventListener("popstate", guard);
     return () => {

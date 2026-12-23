@@ -5,13 +5,13 @@ import pytest
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
-from hushcast.api import episodes
-from hushcast.config import AppConfig
-from hushcast.db import Base
-from hushcast.models import Episode, Feed, Job, Segment
-from hushcast.pipeline import worker
-from hushcast.pipeline.steps import download, finalize
-from hushcast.settings_store import DEFAULTS
+from audios.api import episodes
+from audios.config import AppConfig
+from audios.db import Base
+from audios.models import Episode, Feed, Job, Segment
+from audios.pipeline import worker
+from audios.pipeline.steps import download, finalize
+from audios.settings_store import DEFAULTS
 
 
 @pytest.mark.parametrize("missing_original", [False, True])

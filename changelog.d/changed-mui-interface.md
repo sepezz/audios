@@ -1,1 +1,1 @@
-- Refresh the web interface with consistent forms, dialogs, tables, notifications, and mobile navigation while preserving Hushcast's colours and light/dark themes.
+- Refresh the web interface with consistent forms, dialogs, tables, notifications, and mobile navigation while preserving Audiós's colours and light/dark themes.

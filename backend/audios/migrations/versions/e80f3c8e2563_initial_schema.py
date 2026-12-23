@@ -7,7 +7,7 @@ Create Date: 2026-08-30 14:01:48.012420
 import sqlalchemy as sa
 from alembic import op
 
-import hushcast.models
+import audios.models
 
 revision = 'e80f3c8e2563'
 down_revision = None
@@ -28,14 +28,14 @@ def upgrade() -> None:
     sa.Column('link', sa.Text(), nullable=True),
     sa.Column('etag', sa.Text(), nullable=True),
     sa.Column('last_modified', sa.Text(), nullable=True),
-    sa.Column('last_polled_at', hushcast.models.UTCDateTime(timezone=True), nullable=True),
+    sa.Column('last_polled_at', audios.models.UTCDateTime(timezone=True), nullable=True),
     sa.Column('poll_error', sa.Text(), nullable=True),
     sa.Column('enabled', sa.Boolean(), nullable=False),
     sa.Column('whitelisted', sa.Boolean(), nullable=False),
     sa.Column('detection_hints', sa.Text(), nullable=True),
     sa.Column('learned_hints', sa.Text(), nullable=True),
-    sa.Column('hints_distilled_at', hushcast.models.UTCDateTime(timezone=True), nullable=True),
-    sa.Column('created_at', hushcast.models.UTCDateTime(timezone=True), nullable=False),
+    sa.Column('hints_distilled_at', audios.models.UTCDateTime(timezone=True), nullable=True),
+    sa.Column('created_at', audios.models.UTCDateTime(timezone=True), nullable=False),
     sa.PrimaryKeyConstraint('id')
     )
     with op.batch_alter_table('feeds', schema=None) as batch_op:
@@ -52,7 +52,7 @@ def upgrade() -> None:
     sa.Column('feed_id', sa.Integer(), nullable=False),
     sa.Column('guid', sa.Text(), nullable=False),
     sa.Column('title', sa.Text(), nullable=False),
-    sa.Column('published_at', hushcast.models.UTCDateTime(timezone=True), nullable=True),
+    sa.Column('published_at', audios.models.UTCDateTime(timezone=True), nullable=True),
     sa.Column('description_html', sa.Text(), nullable=False),
     sa.Column('source_enclosure_url', sa.Text(), nullable=False),
     sa.Column('source_enclosure_type', sa.Text(), nullable=False),
@@ -66,8 +66,8 @@ def upgrade() -> None:
     sa.Column('processed_bytes', sa.Integer(), nullable=True),
     sa.Column('processed_duration_s', sa.Float(), nullable=True),
     sa.Column('ad_seconds_removed', sa.Float(), nullable=True),
-    sa.Column('created_at', hushcast.models.UTCDateTime(timezone=True), nullable=False),
-    sa.Column('updated_at', hushcast.models.UTCDateTime(timezone=True), nullable=False),
+    sa.Column('created_at', audios.models.UTCDateTime(timezone=True), nullable=False),
+    sa.Column('updated_at', audios.models.UTCDateTime(timezone=True), nullable=False),
     sa.ForeignKeyConstraint(['feed_id'], ['feeds.id'], ondelete='CASCADE'),
     sa.PrimaryKeyConstraint('id'),
     sa.UniqueConstraint('feed_id', 'guid', name='uq_episode_feed_guid')
@@ -81,8 +81,8 @@ def upgrade() -> None:
     sa.Column('episode_id', sa.Integer(), nullable=False),
     sa.Column('step', sa.String(length=20), nullable=False),
     sa.Column('status', sa.String(length=20), nullable=False),
-    sa.Column('started_at', hushcast.models.UTCDateTime(timezone=True), nullable=True),
-    sa.Column('finished_at', hushcast.models.UTCDateTime(timezone=True), nullable=True),
+    sa.Column('started_at', audios.models.UTCDateTime(timezone=True), nullable=True),
+    sa.Column('finished_at', audios.models.UTCDateTime(timezone=True), nullable=True),
     sa.Column('error', sa.Text(), nullable=True),
     sa.Column('log_text', sa.Text(), nullable=False),
     sa.Column('metrics_json', sa.Text(), nullable=False),
@@ -107,7 +107,7 @@ def upgrade() -> None:
     sa.Column('prompt_tokens', sa.Integer(), nullable=True),
     sa.Column('completion_tokens', sa.Integer(), nullable=True),
     sa.Column('elapsed_s', sa.Float(), nullable=False),
-    sa.Column('created_at', hushcast.models.UTCDateTime(timezone=True), nullable=False),
+    sa.Column('created_at', audios.models.UTCDateTime(timezone=True), nullable=False),
     sa.ForeignKeyConstraint(['episode_id'], ['episodes.id'], ondelete='CASCADE'),
     sa.PrimaryKeyConstraint('id')
     )
@@ -125,7 +125,7 @@ def upgrade() -> None:
     sa.Column('kept', sa.Boolean(), nullable=False),
     sa.Column('source', sa.String(length=10), nullable=False),
     sa.Column('excerpt', sa.Text(), nullable=True),
-    sa.Column('corrected_at', hushcast.models.UTCDateTime(timezone=True), nullable=True),
+    sa.Column('corrected_at', audios.models.UTCDateTime(timezone=True), nullable=True),
     sa.ForeignKeyConstraint(['episode_id'], ['episodes.id'], ondelete='CASCADE'),
     sa.PrimaryKeyConstraint('id')
     )
@@ -142,7 +142,7 @@ def upgrade() -> None:
     sa.Column('audio_s', sa.Float(), nullable=True),
     sa.Column('upload_bytes', sa.Integer(), nullable=True),
     sa.Column('elapsed_s', sa.Float(), nullable=False),
-    sa.Column('created_at', hushcast.models.UTCDateTime(timezone=True), nullable=False),
+    sa.Column('created_at', audios.models.UTCDateTime(timezone=True), nullable=False),
     sa.ForeignKeyConstraint(['episode_id'], ['episodes.id'], ondelete='CASCADE'),
     sa.PrimaryKeyConstraint('id')
     )
@@ -156,7 +156,7 @@ def upgrade() -> None:
     sa.Column('model', sa.Text(), nullable=False),
     sa.Column('language', sa.Text(), nullable=True),
     sa.Column('json_path', sa.Text(), nullable=False),
-    sa.Column('created_at', hushcast.models.UTCDateTime(timezone=True), nullable=False),
+    sa.Column('created_at', audios.models.UTCDateTime(timezone=True), nullable=False),
     sa.ForeignKeyConstraint(['episode_id'], ['episodes.id'], ondelete='CASCADE'),
     sa.PrimaryKeyConstraint('id'),
     sa.UniqueConstraint('episode_id')

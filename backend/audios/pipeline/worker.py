@@ -204,8 +204,8 @@ class Worker:
                         settings = await settings_store.get_all(session)
                         await observe(session, kind="system_warning", key=f"system:worker:{episode_id}",
                                       reason="worker_unhandled", open_after=1,
-                                      subject="[Hushcast] Worker requires attention",
-                                      body=f"Episode ID: {episode_id}. Processing stopped outside a normal job step. Review Hushcast logs.",
+                                      subject="[Audiós] Worker requires attention",
+                                      body=f"Episode ID: {episode_id}. Processing stopped outside a normal job step. Review Audiós logs.",
                                       settings=settings)
                         await session.commit()
                 except Exception:
@@ -292,7 +292,7 @@ class Worker:
                 episode.reprocess_from_step = None
                 await resolve_episode_failures(session, episode_id)
                 await resolve(session, key=f"system:worker:{episode_id}",
-                              subject="[Hushcast] Worker recovered",
+                              subject="[Audiós] Worker recovered",
                               body=f"Episode ID: {episode_id}. Processing completed successfully.",
                               settings=settings)
                 await session.commit()
@@ -395,7 +395,7 @@ class Worker:
                     ))).scalar_one_or_none()
                     if incident is not None:
                         if incident.safe_reason_code == "recovery_1":
-                            await resolve(session, key=key, subject="[Hushcast] Service recovered: Whisper",
+                            await resolve(session, key=key, subject="[Audiós] Service recovered: Whisper",
                                           body="Transcription service succeeded twice. Queued episodes will resume.", settings=ctx.settings)
                         else:
                             incident.safe_reason_code = "recovery_1"
@@ -441,8 +441,8 @@ class Worker:
                         if confirmed:
                             incident = await observe(session, kind="whisper_unavailable", key=key,
                                                      reason="service_unavailable", open_after=3,
-                                                     subject="[Hushcast] Whisper unavailable",
-                                                     body="Transcription service connection or timeout failures. Hushcast will retry episodes.",
+                                                     subject="[Audiós] Whisper unavailable",
+                                                     body="Transcription service connection or timeout failures. Audiós will retry episodes.",
                                                      settings=ctx.settings)
                             whisper_open = incident.status == "open"
                         elif prior is not None:
@@ -461,7 +461,7 @@ class Worker:
                                        else f'Failed runs: {episode.retry_count}.')
                         await observe(session, kind=kind,
                                       key=f"episode:{ctx.episode_id}:job:{job_id}", reason=failure_code,
-                                      subject="[Hushcast] Gemini processing failed" if whole_episode_terminal else "[Hushcast] Episode processing failed",
+                                      subject="[Audiós] Gemini processing failed" if whole_episode_terminal else "[Audiós] Episode processing failed",
                                       body=f"Podcast: {safe_text(ctx.podcast_title)}. Episode: {safe_text(ctx.episode_title)}. Step: {step_name}. Reason: {failure_code}. {failed_runs} Manual retry required.{details}",
                                       settings=ctx.settings)
             await session.commit()

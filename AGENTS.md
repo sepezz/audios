@@ -14,7 +14,7 @@ uv run pytest                                        # all backend tests
 uv run pytest tests/test_segments.py                 # one file
 uv run pytest tests/test_segments.py -k merge        # one test by keyword
 uv run ruff check backend tests                      # backend lint (CI enforces this)
-uv run uvicorn hushcast.main:app --reload --port 4874  # backend dev server
+uv run uvicorn audios.main:app --reload --port 4874  # backend dev server
 
 cd frontend
 npm install
@@ -23,7 +23,7 @@ npm run build    # tsc --noEmit + vite build
 npm run lint     # oxlint, warnings fail (CI enforces this)
 ```
 
-ffmpeg must be on PATH. Config comes from `HUSHCAST_*` env vars or a `.env` file (see `.env.example`). Everything else is runtime settings in SQLite, edited via the UI.
+ffmpeg must be on PATH. Config comes from `AUDIOS_*` env vars or a `.env` file (see `.env.example`). Everything else is runtime settings in SQLite, edited via the UI.
 
 ### Migrations
 
@@ -38,7 +38,7 @@ Autogenerate diffs models against whatever DB the env vars point at, so run it a
 
 ### Releases
 
-Releases are cut from the GitHub UI: Actions → Release → "Run workflow" on master with the new version. The workflow (`.github/workflows/release.yml` + `.github/scripts/prepare_release.py`) runs tests, bumps versions, combines `changelog.d/` into a new CHANGELOG.md section, builds and pushes the multi-arch image to `ghcr.io/${{ github.repository }}`, pushes the release commit + tag, and creates a GitHub Release from that section. Version's single source of truth is `__version__` in `backend/hushcast/__init__.py` (pyproject reads it via hatchling). The workflow requires passing tests and at least one changelog fragment.
+Releases are cut from the GitHub UI: Actions → Release → "Run workflow" on master with the new version. The workflow (`.github/workflows/release.yml` + `.github/scripts/prepare_release.py`) runs tests, bumps versions, combines `changelog.d/` into a new CHANGELOG.md section, builds and pushes the multi-arch image to `ghcr.io/${{ github.repository }}`, pushes the release commit + tag, and creates a GitHub Release from that section. Version's single source of truth is `__version__` in `backend/audios/__init__.py` (pyproject reads it via hatchling). The workflow requires passing tests and at least one changelog fragment.
 
 `docker-compose.yml` and `docker-compose.dev.yml` build from the checkout.
 
@@ -52,7 +52,7 @@ Write entries for end users: what changed and why it matters, not how it was bui
 
 ## Architecture
 
-### Pipeline (`backend/hushcast/pipeline/`)
+### Pipeline (`backend/audios/pipeline/`)
 
 The core of the app. Episode statuses are plain strings with an explicit transition table in `pipeline/state.py`:
 
@@ -66,7 +66,7 @@ plus `skipped` (pre-existing episodes are never auto-processed by design, queue 
 - `worker.py`: single in-process asyncio queue. Defines the step lists (`FULL_PIPELINE` / `WHITELISTED_PIPELINE`) as `(job step name, episode status, step fn)` tuples. Two steps can share a status (cues reuses `transcribing`, finalize reuses `cutting`). `_run_step` skips the transition when the status is unchanged. Steps are idempotent and resumable: on restart, episodes in `RESUMABLE` states are re-queued.
 - `steps/`: download, transcribe, cues, detect, cut, finalize. Each takes an `EpisodeContext` (`context.py`) carrying paths and settings.
 
-### Detection (`backend/hushcast/detection/`)
+### Detection (`backend/audios/detection/`)
 
 - `llm.py`: OpenAI-compatible chat-completions client. Single-pass over the whole transcript by default. Chunks only when over `llm_context_budget_tokens`. Malformed/truncated chunk output is retried.
 - `prompts.py`: prompt assembly. Per-feed `detection_hints` and correction-derived `learned_hints` are appended.
@@ -74,17 +74,17 @@ plus `skipped` (pre-existing episodes are never auto-processed by design, queue 
 - `refine.py`: word-level boundary refinement (widest inter-word silence). Always on, no-op without word timestamps.
 - `corrections.py`: distills user corrections into learned hints (training signal only, review-before-apply).
 
-### Cues (`backend/hushcast/cues/`)
+### Cues (`backend/audios/cues/`)
 
 Optional audio-cue segmentation (music/silence) feeding detection, with a pluggable provider: built-in ffmpeg `silencedetect` (default) or a remote inaSpeechSegmenter-style service. Cue failures never fail the pipeline (remote → silencedetect → empty).
 
-### Serving (`backend/hushcast/serve/`, `rss/`)
+### Serving (`backend/audios/serve/`, `rss/`)
 
-`rss/` fetches source feeds and rewrites served ones. `serve/` exposes the token-gated public routes with byte-range audio support. Only `processed` episodes appear in served feeds. Original episode GUIDs are preserved. `/p/*` is deliberately unauthenticated (podcast clients can't send headers), so the path token is the auth. `/api/*` is protected by the built-in login (`auth.py`: credentials in the settings table under keys outside `DEFAULTS`, scrypt-hashed. Stateless HMAC-signed session cookie whose key mixes `config_dir/session_secret` with the password hash, so a password change invalidates all sessions). Fresh installs boot into "setup" mode until the first visit creates the login. `HUSHCAST_AUTH=disabled` turns auth off for reverse-proxy-auth deployments. The SPA shell and `/assets` stay public (the login page needs them).
+`rss/` fetches source feeds and rewrites served ones. `serve/` exposes the token-gated public routes with byte-range audio support. Only `processed` episodes appear in served feeds. Original episode GUIDs are preserved. `/p/*` is deliberately unauthenticated (podcast clients can't send headers), so the path token is the auth. `/api/*` is protected by the built-in login (`auth.py`: credentials in the settings table under keys outside `DEFAULTS`, scrypt-hashed. Stateless HMAC-signed session cookie whose key mixes `config_dir/session_secret` with the password hash, so a password change invalidates all sessions). Fresh installs boot into "setup" mode until the first visit creates the login. `AUDIOS_AUTH=disabled` turns auth off for reverse-proxy-auth deployments. The SPA shell and `/assets` stay public (the login page needs them).
 
 ### Other conventions
 
-- Two storage roots with different value: `HUSHCAST_CONFIG_DIR` (SQLite + settings, small, backed up) vs `HUSHCAST_DATA_DIR` (audio/transcripts/scratch, bulky, replaceable). Don't put anything precious under data.
+- Two storage roots with different value: `AUDIOS_CONFIG_DIR` (SQLite + settings, small, backed up) vs `AUDIOS_DATA_DIR` (audio/transcripts/scratch, bulky, replaceable). Don't put anything precious under data.
 - All datetimes are UTC. `UTCDateTime` in `models.py` re-attaches tzinfo on load from SQLite.
 - Tests (`tests/`) are unit tests around the pure/parsing parts (segments, chunking, RSS parse/rewrite, state machine, ffmpeg cut, range serving) with fixtures in `tests/fixtures/`. pytest-asyncio is in auto mode.
 

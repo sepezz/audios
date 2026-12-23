@@ -3,21 +3,27 @@
 Runtime-tunable options (providers, processing knobs) live in the DB-backed
 settings store instead. See settings_store.py.
 """
-from functools import lru_cache
+from functools import cached_property, lru_cache
 from pathlib import Path
 
+from pydantic import AliasChoices, AliasGenerator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class AppConfig(BaseSettings):
-    model_config = SettingsConfigDict(env_prefix="HUSHCAST_", env_file=".env", extra="ignore")
+    model_config = SettingsConfigDict(
+        env_prefix="AUDIOS_", env_file=".env", extra="ignore", populate_by_name=True,
+        alias_generator=AliasGenerator(
+            validation_alias=lambda key: AliasChoices(f"AUDIOS_{key.upper()}", f"HUSHCAST_{key.upper()}")
+        ),
+    )
 
     # config volume: SQLite DB (settings live inside it).
     config_dir: Path = Path("./config")
     # data volume: bulky/replaceable files: original + processed audio,
     # transcripts, and any scratch files.
     data_dir: Path = Path("./data")
-    # External base URL used to build feed/enclosure URLs, e.g. https://hushcast.example.com
+    # External base URL used to build feed/enclosure URLs, e.g. https://audios.example.com
     public_url: str = "http://localhost:4874"
     # Debug override. When set it wins over the UI-editable `log_level` setting
     # (and locks the UI control). Leave unset for normal operation.
@@ -37,9 +43,15 @@ class AppConfig(BaseSettings):
     def auth_disabled(self) -> bool:
         return self.auth.strip().lower() == "disabled"
 
+    @cached_property
+    def database_path(self) -> Path:
+        # Keep existing databases and their WAL/SHM files together in place.
+        legacy = self.config_dir / "hushcast.db"
+        return legacy if legacy.exists() else self.config_dir / "audios.db"
+
     @property
     def database_url(self) -> str:
-        return f"sqlite+aiosqlite:///{(self.config_dir / 'hushcast.db').as_posix()}"
+        return f"sqlite+aiosqlite:///{self.database_path.as_posix()}"
 
     @property
     def original_audio_dir(self) -> Path:

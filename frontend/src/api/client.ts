@@ -1,4 +1,4 @@
-// API types and typed fetch helpers for the hushcast backend.
+// API types and typed fetch helpers for the Audiós backend.
 
 export type EpisodeStatus =
   | "discovered"
@@ -201,7 +201,7 @@ export interface TwoFactorSetup { provisioning_uri: string; manual_key: string }
 export interface RecoveryCodes { recovery_codes: string[] }
 
 /** Fired when any API call (outside /api/auth) gets a 401: session expired. */
-export const UNAUTHENTICATED_EVENT = "hushcast:unauthenticated";
+export const UNAUTHENTICATED_EVENT = "audios:unauthenticated";
 
 export interface SystemInfo {
   version: string;

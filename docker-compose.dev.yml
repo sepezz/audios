@@ -1,19 +1,19 @@
 services:
-  hushcast:
+  audios:
     build: .
-    image: hushcast:latest
+    image: audios:latest
     pull_policy: build
-    container_name: hushcast
+    container_name: audios
     ports:
       - "4874:4874"
     environment:
       # Podcast clients will download feed + audio from this base URL.
-      - HUSHCAST_PUBLIC_URL=${HUSHCAST_PUBLIC_URL:-http://localhost:4874}
-      - HUSHCAST_ALLOWED_ORIGIN=${HUSHCAST_ALLOWED_ORIGIN:-http://localhost:4874}
-      - HUSHCAST_SECURE_COOKIES=${HUSHCAST_SECURE_COOKIES:-false}
+      - AUDIOS_PUBLIC_URL=${AUDIOS_PUBLIC_URL:-${HUSHCAST_PUBLIC_URL:-http://localhost:4874}}
+      - AUDIOS_ALLOWED_ORIGIN=${AUDIOS_ALLOWED_ORIGIN:-${HUSHCAST_ALLOWED_ORIGIN:-http://localhost:4874}}
+      - AUDIOS_SECURE_COOKIES=${AUDIOS_SECURE_COOKIES:-${HUSHCAST_SECURE_COOKIES:-false}}
       # Log level is set in the UI (System page). Uncomment only to force a
       # level for debugging; it locks the UI control while set.
-      #- HUSHCAST_LOG_LEVEL=DEBUG
+      #- AUDIOS_LOG_LEVEL=DEBUG
       # Runs as uid:gid 1000:1000 by default. Update PUID/PGID to change.
       #- PUID=1000
       #- PGID=1000

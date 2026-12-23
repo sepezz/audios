@@ -9,13 +9,13 @@ import pytest
 import uvicorn
 from fastapi import FastAPI, Response
 
-from hushcast import db
-from hushcast.audio import ffmpeg
-from hushcast.config import get_config
-from hushcast.models import Episode, Feed
-from hushcast.pipeline.context import EpisodeContext
-from hushcast.pipeline.steps import download as download_step
-from hushcast.settings_store import DEFAULTS
+from audios import db
+from audios.audio import ffmpeg
+from audios.config import get_config
+from audios.models import Episode, Feed
+from audios.pipeline.context import EpisodeContext
+from audios.pipeline.steps import download as download_step
+from audios.settings_store import DEFAULTS
 
 GOOD_BYTES = b"x" * (download_step.MIN_PLAUSIBLE_BYTES + 1000)
 
@@ -75,8 +75,8 @@ def stub_server():
 
 @pytest.fixture
 async def app_db(tmp_path, monkeypatch):
-    monkeypatch.setenv("HUSHCAST_CONFIG_DIR", str(tmp_path / "config"))
-    monkeypatch.setenv("HUSHCAST_DATA_DIR", str(tmp_path / "data"))
+    monkeypatch.setenv("AUDIOS_CONFIG_DIR", str(tmp_path / "config"))
+    monkeypatch.setenv("AUDIOS_DATA_DIR", str(tmp_path / "data"))
     get_config.cache_clear()
     config = get_config()
     config.ensure_dirs()

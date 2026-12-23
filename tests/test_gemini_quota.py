@@ -11,13 +11,13 @@ import pytest
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
-from hushcast.db import Base
-from hushcast.detection import gemini_quota, whole_episode
-from hushcast.models import Episode, Feed, GeminiQuotaAttempt, GeminiQuotaHold
-from hushcast.pipeline import state
-from hushcast.pipeline.worker import Worker
-from hushcast.settings_store import DEFAULTS
-from hushcast.transcription.base import Transcript, TranscriptSegment
+from audios.db import Base
+from audios.detection import gemini_quota, whole_episode
+from audios.models import Episode, Feed, GeminiQuotaAttempt, GeminiQuotaHold
+from audios.pipeline import state
+from audios.pipeline.worker import Worker
+from audios.settings_store import DEFAULTS
+from audios.transcription.base import Transcript, TranscriptSegment
 
 NOW = datetime(2026, 9, 27, 15, 0, tzinfo=UTC)
 
@@ -156,7 +156,7 @@ async def test_provider_hold_is_persistent_and_preflight_stops_work(quota_store)
 
 async def test_worker_waits_before_download_and_requeues_once(quota_store, monkeypatch):
     maker, _, clock = quota_store
-    from hushcast.pipeline import worker as worker_module
+    from audios.pipeline import worker as worker_module
 
     async with maker() as session:
         session.add(Feed(id=1, slug="show", source_url="https://example.test/feed", title="Show"))
@@ -197,7 +197,7 @@ async def _settings_async():
 
 
 async def test_already_transcribed_episode_is_reusable(tmp_path):
-    from hushcast.pipeline.steps.transcribe import load_transcript, run
+    from audios.pipeline.steps.transcribe import load_transcript, run
 
     path = tmp_path / "2.json"
     transcript = Transcript(language="en", duration=1, segments=[TranscriptSegment(text="Hello", start=0, end=1)])

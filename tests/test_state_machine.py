@@ -1,6 +1,6 @@
 import pytest
 
-from hushcast.pipeline import state
+from audios.pipeline import state
 
 
 def test_happy_path():

@@ -171,8 +171,8 @@ async def poll_feed(feed_id: int) -> None:
                     settings = await settings_store.get_all(session)
                     await observe(
                         session, kind="feed_failure", key=f"feed:{feed_id}",
-                        reason="rss_fetch_failed", subject=f"[Hushcast] Feed failing: {safe_text(title)}",
-                        body=f"Podcast: {safe_text(title)}. Poll failures: {fail_count}. Hushcast will retry automatically.",
+                        reason="rss_fetch_failed", subject=f"[Audiós] Feed failing: {safe_text(title)}",
+                        body=f"Podcast: {safe_text(title)}. Poll failures: {fail_count}. Audiós will retry automatically.",
                         settings=settings,
                     )
                 await session.commit()
@@ -187,7 +187,7 @@ async def poll_feed(feed_id: int) -> None:
         feed.consecutive_poll_failures = 0
         settings = await settings_store.get_all(session)
         await resolve(session, key=f"feed:{feed_id}",
-                      subject=f"[Hushcast] Feed recovered: {safe_text(feed.title)}",
+                      subject=f"[Audiós] Feed recovered: {safe_text(feed.title)}",
                       body=f"Podcast: {safe_text(feed.title)}. Feed polling succeeded.", settings=settings)
         if parsed.not_modified:
             await session.commit()
@@ -252,7 +252,7 @@ async def _expire_retained_episode(episode_id: int, expected_processed_at: datet
                 log.exception("retention rejected episode %d paths", episode_id)
                 await observe(session, kind="delivery_cleanup_failed", key=f"cleanup:{episode_id}",
                               reason="invalid_path", open_after=3,
-                              subject="[Hushcast] Cleanup requires attention",
+                              subject="[Audiós] Cleanup requires attention",
                               body=f"Episode ID: {episode_id}. Stored retention path is invalid. Manual attention required.",
                               settings=settings)
                 await session.commit()
@@ -264,7 +264,7 @@ async def _expire_retained_episode(episode_id: int, expected_processed_at: datet
             if not delivery._unlink_all(paths):
                 await observe(session, kind="delivery_cleanup_failed", key=f"cleanup:{episode_id}",
                               reason="file_deletion_failed", open_after=3,
-                              subject="[Hushcast] Cleanup requires attention",
+                              subject="[Audiós] Cleanup requires attention",
                               body=f"Episode ID: {episode_id}. Repeated retention cleanup errors require attention.",
                               settings=settings)
                 await session.commit()
@@ -272,7 +272,7 @@ async def _expire_retained_episode(episode_id: int, expected_processed_at: datet
             ep.processed_path = None
             ep.original_path = None
             await resolve(session, key=f"cleanup:{episode_id}",
-                          subject="[Hushcast] Cleanup recovered",
+                          subject="[Audiós] Cleanup recovered",
                           body=f"Episode ID: {episode_id}. Retention cleanup completed.", settings=settings)
             await session.commit()
             log.info("retention expired episode %d", episode_id)

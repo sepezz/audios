@@ -1,4 +1,4 @@
-from hushcast.transcription.openai_compat import OpenAICompatTranscriber
+from audios.transcription.openai_compat import OpenAICompatTranscriber
 
 normalize = OpenAICompatTranscriber._normalize
 
@@ -185,7 +185,7 @@ def test_words_only_single_speaker_stripped():
 def test_words_only_payload_aligns_for_sentence_splitting():
     # the synthesized text must tokenize 1:1 with its words so the sentence
     # splitter uses exact word timings instead of prorating by character
-    from hushcast.transcription.sentences import split_at_sentences
+    from audios.transcription.sentences import split_at_sentences
 
     t = normalize({
         "words": [

@@ -8,12 +8,12 @@ import pytest
 from fastapi import HTTPException
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
-from hushcast.api import episodes, feeds
-from hushcast.db import Base
-from hushcast.episode_exclusions import matching_exclusion, normalize_exclusions
-from hushcast.models import Episode, Feed
-from hushcast.pipeline import scheduler, worker
-from hushcast.rss.rewrite import build_feed_xml
+from audios.api import episodes, feeds
+from audios.db import Base
+from audios.episode_exclusions import matching_exclusion, normalize_exclusions
+from audios.models import Episode, Feed
+from audios.pipeline import scheduler, worker
+from audios.rss.rewrite import build_feed_xml
 
 
 @pytest.mark.parametrize(('title', 'rules', 'expected'), [
@@ -150,7 +150,7 @@ async def test_excluded_failures_are_not_requeued(maker, monkeypatch):
 
 
 async def test_public_audio_exclusion(maker, monkeypatch):
-    from hushcast.serve import rss
+    from audios.serve import rss
     monkeypatch.setattr(rss, '_check_token', AsyncMock())
     async with maker() as session:
         with pytest.raises(HTTPException) as error:

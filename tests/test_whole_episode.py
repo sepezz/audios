@@ -8,7 +8,7 @@ from pathlib import Path
 import httpx
 import pytest
 
-from hushcast.detection.whole_episode import (
+from audios.detection.whole_episode import (
     INVENTORY_SCHEMA,
     WHOLE_EPISODE_PROMPT,
     MappedSpan,
@@ -18,8 +18,8 @@ from hushcast.detection.whole_episode import (
     detect_whole_episode,
     parse_inventory,
 )
-from hushcast.settings_store import DEFAULTS
-from hushcast.transcription.base import Transcript, TranscriptSegment
+from audios.settings_store import DEFAULTS
+from audios.transcription.base import Transcript, TranscriptSegment
 
 FIXTURES = Path(__file__).parent / "fixtures" / "whole_episode"
 
@@ -260,7 +260,7 @@ async def test_retry_budget_and_no_secret_logging(monkeypatch, tmp_path, outcome
     requests, calls, delays, logs = [], [], [], []
     # One client instance is constructed per attempt, so share the outcome queue.
     remaining = list(outcomes)
-    monkeypatch.setattr("hushcast.detection.whole_episode.httpx.AsyncClient",
+    monkeypatch.setattr("audios.detection.whole_episode.httpx.AsyncClient",
                         lambda **_: FakeClient(remaining, requests))
 
     @asynccontextmanager
@@ -270,7 +270,7 @@ async def test_retry_budget_and_no_secret_logging(monkeypatch, tmp_path, outcome
     async def no_record(*_args, **_kwargs):
         pass
 
-    from hushcast.detection import gemini_quota
+    from audios.detection import gemini_quota
 
     monkeypatch.setattr(gemini_quota.limiter, "attempt", no_quota)
     monkeypatch.setattr(gemini_quota, "complete_attempt", no_record)
@@ -308,7 +308,7 @@ async def test_missing_api_key_fails_before_request(monkeypatch, tmp_path, file_
 
 
 def test_settings_are_separate_and_validated():
-    from hushcast.settings_store import merge_settings, validate_whole_episode_settings
+    from audios.settings_store import merge_settings, validate_whole_episode_settings
 
     merged = merge_settings({"ad_detection_mode": "whole_episode"})
     assert merged["llm_extra_params"] == {}  # legacy provider stays independent
@@ -341,8 +341,8 @@ async def test_unreadable_key_file_fails_safely(monkeypatch, tmp_path):
 async def test_mode_dispatch_bypasses_local_detector_and_cues(monkeypatch):
     from types import SimpleNamespace
 
-    from hushcast.detection import whole_episode
-    from hushcast.pipeline.steps import detect as detect_step
+    from audios.detection import whole_episode
+    from audios.pipeline.steps import detect as detect_step
 
     stored = []
 
@@ -392,7 +392,7 @@ async def test_mode_dispatch_bypasses_local_detector_and_cues(monkeypatch):
 async def test_whole_mode_requires_original_media_duration_before_inference(monkeypatch):
     from types import SimpleNamespace
 
-    from hushcast.pipeline.steps import detect as detect_step
+    from audios.pipeline.steps import detect as detect_step
 
     class Result:
         def scalars(self):
@@ -424,7 +424,7 @@ async def test_whole_mode_requires_original_media_duration_before_inference(monk
 async def test_existing_segments_are_not_reused_in_whole_mode(monkeypatch):
     from types import SimpleNamespace
 
-    from hushcast.pipeline.steps import detect as detect_step
+    from audios.pipeline.steps import detect as detect_step
 
     class Result:
         def scalars(self):
@@ -452,8 +452,8 @@ async def test_existing_segments_are_not_reused_in_whole_mode(monkeypatch):
 async def test_worker_does_not_multiply_provider_retry_budget(monkeypatch):
     from types import SimpleNamespace
 
-    from hushcast.models import Episode, Job
-    from hushcast.pipeline import worker as worker_module
+    from audios.models import Episode, Job
+    from audios.pipeline import worker as worker_module
 
     episode = Episode(id=1, status="transcribing", retry_count=0, last_failed_step=None)
     jobs = {}
@@ -499,7 +499,7 @@ async def test_worker_does_not_multiply_provider_retry_budget(monkeypatch):
 async def test_default_legacy_dispatch_uses_existing_detector(monkeypatch):
     from types import SimpleNamespace
 
-    from hushcast.pipeline.steps import detect as detect_step
+    from audios.pipeline.steps import detect as detect_step
 
     called = []
 
@@ -545,7 +545,7 @@ async def test_default_legacy_dispatch_uses_existing_detector(monkeypatch):
                   ("retrying", 1), ("waiting_quota", 2), ("sending", 2), ("waiting", 2), ("checking", 2)]),
 ])
 async def test_live_detection_progress(monkeypatch, tmp_path, outcomes, expected):
-    from hushcast.detection import gemini_quota
+    from audios.detection import gemini_quota
 
     key_file = tmp_path / "key"
     key_file.write_text("test-key")
@@ -564,7 +564,7 @@ async def test_live_detection_progress(monkeypatch, tmp_path, outcomes, expected
 
     monkeypatch.setattr(gemini_quota.limiter, "attempt", no_quota)
     monkeypatch.setattr(gemini_quota, "complete_attempt", noop)
-    monkeypatch.setattr("hushcast.detection.whole_episode.httpx.AsyncClient",
+    monkeypatch.setattr("audios.detection.whole_episode.httpx.AsyncClient",
                         lambda **_: FakeClient(remaining, []))
     await detect_whole_episode(sample_transcript(), "Show", "Episode", settings, progress=report, sleep=noop)
     assert events == expected

@@ -121,19 +121,19 @@ def stub_server(tmp_path_factory):
 
 
 def test_full_pipeline(stub_server, tmp_path_factory, monkeypatch):
-    data_dir = tmp_path_factory.mktemp("hushcast-data")
-    config_dir = tmp_path_factory.mktemp("hushcast-config")
-    monkeypatch.setenv("HUSHCAST_DATA_DIR", str(data_dir))
-    monkeypatch.setenv("HUSHCAST_CONFIG_DIR", str(config_dir))
-    monkeypatch.setenv("HUSHCAST_PUBLIC_URL", "http://testserver")
-    monkeypatch.setenv("HUSHCAST_AUTH", "disabled")
+    data_dir = tmp_path_factory.mktemp("audios-data")
+    config_dir = tmp_path_factory.mktemp("audios-config")
+    monkeypatch.setenv("AUDIOS_DATA_DIR", str(data_dir))
+    monkeypatch.setenv("AUDIOS_CONFIG_DIR", str(config_dir))
+    monkeypatch.setenv("AUDIOS_PUBLIC_URL", "http://testserver")
+    monkeypatch.setenv("AUDIOS_AUTH", "disabled")
 
-    from hushcast import settings_store
-    from hushcast.config import get_config
+    from audios import settings_store
+    from audios.config import get_config
 
     get_config.cache_clear()
     settings_store.invalidate_cache()
-    from hushcast.main import app
+    from audios.main import app
 
     with TestClient(app) as client:
         r = client.put("/api/settings", json={

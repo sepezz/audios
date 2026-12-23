@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from hushcast.rss.fetch import parse_bytes
+from audios.rss.fetch import parse_bytes
 
 FIXTURE = Path(__file__).parent / "fixtures" / "sample_feed.xml"
 

@@ -46,7 +46,7 @@ function FeedAccessSection() {
       {confirmRegen && (
         <ConfirmDialog
           title="Regenerate feed token"
-          message="This will invalidate every existing subscription URL. All podcast apps subscribed to your hushcast feeds will stop updating until you re-subscribe them. Continue?"
+          message="This will invalidate every existing subscription URL. All podcast apps subscribed to your Audiós feeds will stop updating until you re-subscribe them. Continue?"
           confirmLabel="Regenerate"
           danger
           busy={regenBusy}
@@ -72,7 +72,7 @@ export function AccountPage() {
       <>
         <Section title="Account">
           <p className="field-hint">
-            The web UI login is disabled (<code>HUSHCAST_AUTH=disabled</code>). Your reverse proxy is expected to
+            The web UI login is disabled (<code>AUDIOS_AUTH=disabled</code>). Your reverse proxy is expected to
             handle authentication.
           </p>
         </Section>
@@ -111,7 +111,7 @@ export function AccountPage() {
       <Section title="Authentication">
         <p className="field-hint">
           Changes the web UI login. Leave the password fields empty to keep the current password. To disable the
-          login entirely (e.g. your reverse proxy handles auth), set <code>HUSHCAST_AUTH=disabled</code> and restart.
+          login entirely (e.g. your reverse proxy handles auth), set <code>AUDIOS_AUTH=disabled</code> and restart.
         </p>
         <form className="form-stack" onSubmit={submit}>
           <div className="form-row">

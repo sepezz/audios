@@ -2,11 +2,11 @@ import { readFileSync } from "node:fs";
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 
-// Version's single source of truth is __version__ in backend/hushcast/__init__.py.
+// Version's single source of truth is __version__ in backend/audios/__init__.py.
 function appVersion(): string {
-  const init = readFileSync(new URL("../backend/hushcast/__init__.py", import.meta.url), "utf-8");
+  const init = readFileSync(new URL("../backend/audios/__init__.py", import.meta.url), "utf-8");
   const match = init.match(/__version__\s*=\s*"([^"]+)"/);
-  if (!match) throw new Error("could not find __version__ in backend/hushcast/__init__.py");
+  if (!match) throw new Error("could not find __version__ in backend/audios/__init__.py");
   return match[1];
 }
 

@@ -10,7 +10,7 @@ keeps concurrent work and releases from fighting over the same lines.
 
 Release steps:
   - requires at least one well-formed fragment in changelog.d/
-  - bumps __version__ in backend/hushcast/__init__.py
+  - bumps __version__ in backend/audios/__init__.py
   - bumps "version" in frontend/package.json and frontend/package-lock.json
   - renders the fragments into a new [X.Y.Z] - <today> section at the top of
     CHANGELOG.md, and deletes the fragment files
@@ -25,7 +25,7 @@ import re
 import sys
 from pathlib import Path
 
-INIT_FILE = Path("backend/hushcast/__init__.py")
+INIT_FILE = Path("backend/audios/__init__.py")
 PACKAGE_JSON = Path("frontend/package.json")
 PACKAGE_LOCK_JSON = Path("frontend/package-lock.json")
 CHANGELOG = Path("CHANGELOG.md")
@@ -119,10 +119,10 @@ def main() -> None:
         fail(f"could not find __version__ in {INIT_FILE}")
 
     lock_content = PACKAGE_LOCK_JSON.read_text(encoding="utf-8")
-    lock_pattern = r'("name":\s*"hushcast-frontend",\s*\n\s*"version":\s*)"[^"]+"'
+    lock_pattern = r'("name":\s*"audios-frontend",\s*\n\s*"version":\s*)"[^"]+"'
     if len(re.findall(lock_pattern, lock_content)) != 2:
         fail(
-            f"expected exactly two hushcast-frontend name/version pairs in "
+            f"expected exactly two audios-frontend name/version pairs in "
             f"{PACKAGE_LOCK_JSON}, found {len(re.findall(lock_pattern, lock_content))}"
         )
 

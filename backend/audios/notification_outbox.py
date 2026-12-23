@@ -173,7 +173,7 @@ async def probe_whisper_outage() -> None:
                 continue
             if incident.safe_reason_code == "recovery_1":
                 await resolve(session, key=incident.incident_key,
-                              subject="[Hushcast] Service recovered: Whisper",
+                              subject="[Audiós] Service recovered: Whisper",
                               body="Transcription service is reachable again. Queued episodes will resume.",
                               settings=settings)
             else:
@@ -200,9 +200,9 @@ async def check_system_warnings() -> None:
             key = f"system:{code}"
             if active:
                 await observe(session, kind="system_warning", key=key, reason=code,
-                              subject=f"[Hushcast] System warning: {code}", body=summary,
+                              subject=f"[Audiós] System warning: {code}", body=summary,
                               settings=settings, open_after=2)
             else:
-                await resolve(session, key=key, subject=f"[Hushcast] System recovered: {code}",
+                await resolve(session, key=key, subject=f"[Audiós] System recovered: {code}",
                               body=f"Condition cleared: {code}.", settings=settings)
         await session.commit()

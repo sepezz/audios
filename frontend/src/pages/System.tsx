@@ -96,7 +96,7 @@ export function SystemPage() {
   };
 
   // Server-side capture level (the `log_level` setting), editable in place
-  // unless HUSHCAST_LOG_LEVEL overrides it. Distinct from the log *view*
+  // unless AUDIOS_LOG_LEVEL overrides it. Distinct from the log *view*
   // filter below.
   const [serverLogLevel, setServerLogLevel] = useState<string | null>(null);
   useEffect(() => {
@@ -332,7 +332,7 @@ export function SystemPage() {
                 {info.log_level_env_override ? (
                   <>
                     {info.log_level_env_override}{" "}
-                    <span className="field-hint">set by HUSHCAST_LOG_LEVEL</span>
+                    <span className="field-hint">set by AUDIOS_LOG_LEVEL</span>
                   </>
                 ) : (
                   <SelectInput
@@ -353,7 +353,7 @@ export function SystemPage() {
               <dd>
                 {info.auth_mode === "disabled" ? (
                   <>
-                    disabled <span className="field-hint">set by HUSHCAST_AUTH</span>
+                    disabled <span className="field-hint">set by AUDIOS_AUTH</span>
                   </>
                 ) : (
                   "password login"

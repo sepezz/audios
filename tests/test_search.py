@@ -1,7 +1,7 @@
 """Unit tests for podcast directory search normalization."""
 from datetime import UTC, datetime
 
-from hushcast.search import _Cache, normalize_itunes
+from audios.search import _Cache, normalize_itunes
 
 
 def item(**over):
@@ -82,7 +82,7 @@ def test_empty_payload():
 
 def test_cache_evicts_and_expires(monkeypatch):
     now = [1000.0]
-    monkeypatch.setattr("hushcast.search.time.monotonic", lambda: now[0])
+    monkeypatch.setattr("audios.search.time.monotonic", lambda: now[0])
     cache = _Cache(size=2, ttl_s=10)
     cache.put("a", [])
     cache.put("b", [])
