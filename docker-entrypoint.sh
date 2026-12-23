@@ -2,9 +2,6 @@
 
 set -e
 
-export AUDIOS_CONFIG_DIR="${AUDIOS_CONFIG_DIR:-${HUSHCAST_CONFIG_DIR:-/config}}"
-export AUDIOS_DATA_DIR="${AUDIOS_DATA_DIR:-${HUSHCAST_DATA_DIR:-/data}}"
-
 PUID="${PUID:-1000}"
 PGID="${PGID:-1000}"
 

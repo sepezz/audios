@@ -33,7 +33,10 @@ COPY --from=deps --chown=audios:audios /app/.venv ./.venv
 COPY --chown=audios:audios backend/ ./backend/
 COPY --from=frontend --chown=audios:audios /build/dist ./frontend/dist
 COPY docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
-RUN chmod +x /usr/local/bin/docker-entrypoint.sh
+# Shared defaults for the web process and docker exec. Environment settings
+# (including legacy names) have higher priority than this file.
+RUN chmod +x /usr/local/bin/docker-entrypoint.sh \
+    && printf '%s\n' 'AUDIOS_CONFIG_DIR=/config' 'AUDIOS_DATA_DIR=/data' > /app/.env
 ENV PATH="/app/.venv/bin:$PATH" \
     PUID=1000 \
     PGID=1000

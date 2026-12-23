@@ -24,11 +24,9 @@ def main() -> None:
 
     if args.db is None and sys.argv[0] == "-" and sys.platform == "linux":
         # Running this script on stdin inside the container.
-        from audios.config import AppConfig
+        from audios.config import get_config
 
-        # docker exec does not inherit variables exported by the entrypoint.
-        directory = os.getenv("AUDIOS_CONFIG_DIR") or os.getenv("HUSHCAST_CONFIG_DIR") or "/config"
-        args.db = AppConfig(config_dir=directory).database_path
+        args.db = get_config().database_path
     if args.db is None:
         command = [
             "docker", "exec", "-i", args.container, "python", "-",
